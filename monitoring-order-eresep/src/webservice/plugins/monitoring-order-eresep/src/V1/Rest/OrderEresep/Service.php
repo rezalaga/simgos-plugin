@@ -100,7 +100,7 @@ class Service extends DBService
 
     public function loadMonitoring($params = [])
     {
-        $limit = isset($params['limit']) ? max(1, min(500, (int) $params['limit'])) : 50;
+        $limit = isset($params['limit']) ? max(1, min(500, (int) $params['limit'])) : 25;
         $start = isset($params['start']) ? max(0, (int) $params['start']) : 0;
 
         $whereInfo = $this->buildWhereAndParams($params);

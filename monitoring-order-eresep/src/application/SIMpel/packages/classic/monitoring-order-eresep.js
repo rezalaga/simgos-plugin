@@ -70,7 +70,7 @@ Ext.define("monitoring.ordereresep.WorkspaceController", {
             tglAkhir = refs.tglAkhir.getValue(),
             params = {
                 STATUS_MONITORING: refs.statusMonitoring.getValue() || "all",
-                limit: 50
+                limit: 25
             };
 
         if (tglAwal) {
@@ -364,10 +364,15 @@ Ext.define("monitoring.ordereresep.Grid", {
         checkOnly: false
     },
     viewModel: {
+        data: {
+            listConfig: {
+                paging: true
+            }
+        },
         stores: {
             store: {
                 type: "monitoring-ordereresep-store",
-                pageSize: 50
+                pageSize: 25
             }
         }
     },

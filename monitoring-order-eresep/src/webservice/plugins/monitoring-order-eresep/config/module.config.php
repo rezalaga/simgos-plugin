@@ -50,7 +50,7 @@ return [
                 'sort',
                 'dir',
             ],
-            'page_size' => 50,
+            'page_size' => 25,
             'page_size_param' => 'limit',
             'entity_class' => \MonitoringOrderEresep\V1\Rest\OrderEresep\OrderEresepEntity::class,
             'collection_class' => \MonitoringOrderEresep\V1\Rest\OrderEresep\OrderEresepCollection::class,
