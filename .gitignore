@@ -1,3 +1,5 @@
 build_rpm_workspace/
+__pycache__/
+*.pyc
 *.tmp
 *.log

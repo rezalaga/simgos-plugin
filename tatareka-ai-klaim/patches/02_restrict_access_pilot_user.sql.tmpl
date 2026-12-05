@@ -1,0 +1,23 @@
+-- Opsional: Membatasi hak akses Tatareka AI Klaim (909801, 909803, 909804)
+-- hanya untuk 1 user pilot terlebih dahulu sebelum rollout ke seluruh koder.
+-- Ganti __PILOT_LOGIN__ dengan LOGIN pengguna di aplikasi.pengguna (mis. 'laga').
+
+START TRANSACTION;
+
+UPDATE aplikasi.pengguna_akses pa
+  JOIN aplikasi.group_pengguna_akses_module g ON g.ID = pa.GROUP_PENGGUNA_AKSES_MODULE
+  JOIN aplikasi.pengguna p ON p.ID = pa.PENGGUNA
+   SET pa.STATUS = 0
+ WHERE g.MODUL IN ('909801', '909803', '909804')
+   AND p.LOGIN <> '__PILOT_LOGIN__'
+   AND pa.STATUS <> 0;
+
+UPDATE aplikasi.pengguna_akses pa
+  JOIN aplikasi.group_pengguna_akses_module g ON g.ID = pa.GROUP_PENGGUNA_AKSES_MODULE
+  JOIN aplikasi.pengguna p ON p.ID = pa.PENGGUNA
+   SET pa.STATUS = 1
+ WHERE g.MODUL IN ('909801', '909803', '909804')
+   AND p.LOGIN = '__PILOT_LOGIN__'
+   AND pa.STATUS <> 1;
+
+COMMIT;

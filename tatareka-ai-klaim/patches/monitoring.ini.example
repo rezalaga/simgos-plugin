@@ -1,0 +1,5 @@
+; /etc/tatareka-bpjs-monitoring/monitoring.ini
+;refresh = on mengaktifkan penarikan status klaim BPJS otomatis setiap malam pukul 01.00.
+; Di server dev/staging yang memakai akses BPJS RS produksi, setel ke off.
+[monitoring]
+refresh = on

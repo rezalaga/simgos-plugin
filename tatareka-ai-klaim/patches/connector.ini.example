@@ -1,0 +1,12 @@
+; Template /etc/tatareka-ai-klaim/connector.ini untuk mode Adapter Lokal
+; Isi eklaim_region & eklaim_kode_tarif secara eksplisit jika auto-detect
+; dari local.php gagal karena entri "non spesifik => [KODE TARIF RS]".
+
+[service]
+url = http://127.0.0.1:8787
+api_key = __LOCAL_ADAPTER_TOKEN__
+extra_headers =
+
+[rs]
+eklaim_region = __EKLAIM_REGION__
+eklaim_kode_tarif = __EKLAIM_KODE_TARIF__
