@@ -450,16 +450,16 @@ Ext.define("monitoring.ordereresep.Grid", {
         {
             text: "No. Order / NOPEN",
             dataIndex: "NOMOR",
-            width: 175,
+            width: 220,
             renderer: function(v, meta, rec) {
                 var html = "<b>" + Ext.String.htmlEncode(v || "-") + "</b>";
+                html += '<br><small style="color:#64748b">NOPEN: ' + Ext.String.htmlEncode(rec.get("NOPEN") || "-") + "</small>";
                 if (rec.get("CITO") == 1) {
                     html += '<span class="moe-badge--cito">CITO</span>';
                 }
                 if (rec.get("RESEP_PASIEN_PULANG") == 1) {
                     html += '<span class="moe-badge--pulang">PULANG</span>';
                 }
-                html += '<br><small style="color:#64748b">NOPEN: ' + Ext.String.htmlEncode(rec.get("NOPEN") || "-") + "</small>";
                 return html;
             }
         },
