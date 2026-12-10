@@ -1,0 +1,11 @@
+{
+  "name": "tarif-korporat-e2e",
+  "version": "1.0.0",
+  "description": "Playwright headed E2E simulation for SIMGoS2 plugin tarif-korporat",
+  "scripts": {
+    "test:headed": "playwright test --headed --slowmo=350"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
