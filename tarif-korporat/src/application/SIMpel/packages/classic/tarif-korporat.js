@@ -23,7 +23,25 @@
             ".tk-hero__icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.12); display: inline-flex; align-items: center; justify-content: center; }",
             ".tk-hero__title { font-size: 15px; font-weight: 600; line-height: 1.3; }",
             ".tk-hero__sub { font-size: 12px; color: rgba(255,255,255,0.75); }",
-            ".tk-svg-i { width: 15px; height: 15px; vertical-align: -2px; display: inline-block; }"
+            ".tk-svg-i { width: 15px; height: 15px; vertical-align: -2px; display: inline-block; }",
+            ".tk-workspace { --sg-bg: #f8fafc; --sg-surface: #ffffff; --sg-border: #e2e8f0; --sg-primary: #1d4ed8; --sg-text: #0f172a; --sg-muted: #64748b; background: var(--sg-bg) !important; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }",
+            ".tk-workspace .x-tab-bar-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 6px 12px 0 12px !important; }",
+            ".tk-workspace .x-tab-default-top { background: transparent !important; border: none !important; border-radius: 8px 8px 0 0 !important; padding: 8px 14px !important; margin-right: 4px !important; }",
+            ".tk-workspace .x-tab-default-top .x-tab-inner { color: var(--sg-muted) !important; font-weight: 500 !important; font-size: 13px !important; }",
+            ".tk-workspace .x-tab-default-top.x-tab-active { background: #eff6ff !important; border-bottom: 2px solid var(--sg-primary) !important; }",
+            ".tk-workspace .x-tab-default-top.x-tab-active .x-tab-inner { color: var(--sg-primary) !important; font-weight: 600 !important; }",
+            ".tk-workspace .x-panel-header-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 10px 14px !important; }",
+            ".tk-workspace .x-panel-header-title-default { color: var(--sg-text) !important; font-weight: 600 !important; font-size: 13.5px !important; }",
+            ".tk-workspace .x-toolbar-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 6px 10px !important; }",
+            ".tk-workspace .x-btn-default-toolbar-small { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 4px 10px !important; }",
+            ".tk-workspace .x-btn-default-toolbar-small:hover { background: #e2e8f0 !important; }",
+            ".tk-workspace .x-btn-default-toolbar-small .x-btn-inner { color: var(--sg-text) !important; font-weight: 500 !important; }",
+            ".tk-workspace .x-column-header { background: #f8fafc !important; border-bottom: 1px solid var(--sg-border) !important; color: #475569 !important; font-weight: 600 !important; font-size: 12px !important; }",
+            ".tk-workspace .x-grid-item { background: var(--sg-surface) !important; }",
+            ".tk-workspace .x-grid-item-alt { background: #fcfcfd !important; }",
+            ".tk-workspace .x-grid-item-over { background: #f1f5f9 !important; }",
+            ".tk-workspace .x-grid-item-selected { background: #eff6ff !important; }",
+            ".tk-workspace .x-grid-cell-inner { padding: 8px 10px !important; font-size: 12.5px !important; color: var(--sg-text) !important; }"
         ].join("\n"), "tarif-korporat-style");
     }
 })();
@@ -112,6 +130,7 @@ Ext.define("tarif.korporat.Helper", {
 Ext.define("tarif.korporat.Workspace", {
     extend: "com.Form",
     xtype: "tarif-korporat-workspace",
+    cls: "tk-workspace",
     layout: { type: "vbox", align: "stretch" },
     initComponent: function() {
         var me = this;
