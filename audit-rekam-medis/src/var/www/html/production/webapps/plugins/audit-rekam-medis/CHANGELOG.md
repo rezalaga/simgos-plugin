@@ -1,5 +1,11 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26111822] - 2026-12-10
+### Added
+- Penerapan dual-mode `sgkit` (`HeroBar`, `Aksi`) dan `sgikon` SVG (`auditrekammedis.Sgkit`) seperti pada plugin `tarif-korporat` dan `monitoring-order-eresep`, tanpa `sgchipstatus` badge pada header hero.
+- Penyematan CSS token Tema Baru (`arm-workspace`) untuk konsistensi tampilan toolbar, tombol, header panel, dan tabel.
+- Integrasi `Sgkit.badge()` dan `Sgkit.ikon()` pada badge status Verifikasi RM, Kelengkapan Berkas Klaim, serta peringatan anomali di grid pasien dan strip status detail.
+
 ## [1.0.0-26111821] - 2026-11-20
 ### Changed
 - Merapikan tata letak informasi profil pasien pada kartu ringkasan detail menjadi format Grid Simetris 2 Baris × 3 Kolom yang seimbang dan proporsional.

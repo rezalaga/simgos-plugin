@@ -113,8 +113,15 @@ class OpenAIReviewSession:
             if not choices:
                 raise RuntimeError(f"Endpoint tidak mengembalikan choices: {json.dumps(resp)[:300]}")
             msg = choices[0].get("message") or {}
-            # Simpan assistant message utuh (termasuk tool_calls bila ada)
-            self.messages.append({k: v for k, v in msg.items() if v is not None})
+            # Simpan hanya field standar OpenAI (buang reasoning_content agar gateway Claude tidak menolak turn berikutnya)
+            clean_msg: Dict[str, Any] = {"role": msg.get("role") or "assistant"}
+            if msg.get("content") is not None:
+                clean_msg["content"] = msg["content"]
+            elif msg.get("tool_calls"):
+                clean_msg["content"] = ""
+            if msg.get("tool_calls"):
+                clean_msg["tool_calls"] = msg["tool_calls"]
+            self.messages.append(clean_msg)
 
             tcalls = msg.get("tool_calls") or []
             if tcalls:
@@ -143,6 +150,9 @@ class OpenAIReviewSession:
                 text = "\n".join(str(p.get("text") or "") for p in content if isinstance(p, dict)).strip()
             else:
                 text = str(content).strip()
+
+            if "cannot continue this conversation" in text.lower():
+                raise RuntimeError(f"Gateway menolak melanjutkan percakapan: {text[:240]}")
 
             try:
                 parsed = common.extract_json_object(text)

@@ -15,6 +15,39 @@
     }
 })();
 
+Ext.define("auditrekammedis.Sgkit", {
+    singleton: true,
+    svgMap: {
+        "file": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/></g>',
+        "checkc": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/></g>',
+        "refresh": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5"/></g>',
+        "warn": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/></g>',
+        "clock": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/></g>',
+        "shield": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/></g>',
+        "user": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></g>'
+    },
+    hasSgkit: function() {
+        return !!(window.sg && sg.kit && sg.kit.HeroBar && sg.kit.ChipStatus && sg.kit.Aksi);
+    },
+    ikon: function(nama, cls) {
+        if (window.sg && sg.kit && sg.kit.IkonKatalog && sg.kit.IkonKatalog.svg) {
+            var s = sg.kit.IkonKatalog.svg(nama, cls || "sgk-i");
+            if (s) return s;
+        }
+        var p = this.svgMap[nama] || "";
+        return p ? '<svg class="' + (cls || "arm-svg-i") + '" viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>" : "";
+    },
+    badge: function(teks, level, ikonNama, extraCls) {
+        var iconHtml = ikonNama ? (this.ikon(ikonNama) + " ") : "";
+        var clsExtra = extraCls ? (" " + extraCls) : "";
+        if (this.hasSgkit()) {
+            var sgkMap = { ok: "final", warn: "belum", danger: "off", info: "info" };
+            return '<span class="sgk-chipst sgk-chipst--' + (sgkMap[level] || "info") + clsExtra + '">' + iconHtml + Ext.String.htmlEncode(teks) + "</span>";
+        }
+        return '<span class="arm-badge arm-badge--' + (level || "info") + clsExtra + '">' + iconHtml + Ext.String.htmlEncode(teks) + "</span>";
+    }
+});
+
 Ext.define("auditrekammedis.audit.Model", {
     extend: "data.model.Model",
     serviceName: "auditrekammedis/kelengkapan",
@@ -685,10 +718,12 @@ onSelectPatient: function(record) {
         var pStatusText = (persen >= 100 && anomalis.length === 0) ? "Lengkap" : (anomalis.length > 0 ? "Anomali" : "Belum Lengkap");
 
         var vText = statusVerif === 2 ? "Selesai" : (statusVerif === 1 ? "Proses" : "Belum");
-        var vCls = statusVerif === 2 ? "val-selesai" : (statusVerif === 1 ? "val-proses" : "val-belum");
+        var vLevel = statusVerif === 2 ? "ok" : (statusVerif === 1 ? "warn" : "danger");
+        var vIkon = statusVerif === 2 ? "checkc" : (statusVerif === 1 ? "clock" : "warn");
 
         var bText = statusBerkas === 2 ? "Lengkap" : "Belum Lengkap";
-        var bCls = statusBerkas === 2 ? "val-selesai" : "val-belum";
+        var bLevel = statusBerkas === 2 ? "ok" : "danger";
+        var bIkon = statusBerkas === 2 ? "checkc" : "warn";
 
         var docMeta = {
             RESUME: { icon: "fa-file-text-o", desc: "Ringkasan perawatan pulang, diagnosa akhir, komorbiditas & terapi keluar" },
@@ -736,12 +771,12 @@ onSelectPatient: function(record) {
         html += '<div class="audit-status-strip">' +
                 '  <div class="audit-status-indicators">' +
                 '    <div class="audit-status-item">' +
-                '      <i class="x-fa fa-shield" style="color: #2563eb;"></i> Status Verifikasi RM:' +
-                '      <span class="audit-status-val ' + vCls + '">' + vText + '</span>' +
+                '      <span style="color:#2563eb; display:inline-flex; align-items:center;">' + auditrekammedis.Sgkit.ikon("shield") + '</span> Status Verifikasi RM:' +
+                '      ' + auditrekammedis.Sgkit.badge(vText, vLevel, vIkon) +
                 '    </div>' +
                 '    <div class="audit-status-item">' +
-                '      <i class="x-fa fa-file-archive-o" style="color: #16a34a;"></i> Kelengkapan Berkas Klaim:' +
-                '      <span class="audit-status-val ' + bCls + '">' + bText + '</span>' +
+                '      <span style="color:#16a34a; display:inline-flex; align-items:center;">' + auditrekammedis.Sgkit.ikon("file") + '</span> Kelengkapan Berkas Klaim:' +
+                '      ' + auditrekammedis.Sgkit.badge(bText, bLevel, bIkon) +
                 '    </div>' +
                 '  </div>' +
                 '  <div class="audit-status-btns">' +
@@ -820,7 +855,8 @@ Ext.define("auditrekammedis.Workspace", {
     extend: "com.Form",
     alias: "widget.auditrekammedis-workspace",
     controller: "auditrekammedis-workspace",
-    layout: "border",
+    cls: "arm-workspace",
+    layout: { type: "vbox", align: "stretch" },
     bodyPadding: 0,
     ui: "panel-blue",
 
@@ -967,13 +1003,67 @@ Ext.define("auditrekammedis.Workspace", {
             '.audit-empty-view { text-align: center; padding: 60px 20px; color: #94a3b8; }' +
             '.audit-empty-icon { font-size: 48px; color: #cbd5e1; margin-bottom: 12px; }' +
             '.audit-empty-title { font-size: 16px; font-weight: 700; color: #475569; margin-bottom: 6px; }' +
-            '.audit-empty-desc { font-size: 13px; color: #64748b; max-width: 400px; margin: 0 auto; line-height: 1.5; }',
+            '.audit-empty-desc { font-size: 13px; color: #64748b; max-width: 400px; margin: 0 auto; line-height: 1.5; }' +
+
+            // sgkit + sgikon HeroBar & Tema Baru Tokens
+            '.arm-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-bottom: 1px solid rgba(255,255,255,0.12); }' +
+            '.arm-hero__left { display: flex; align-items: center; gap: 10px; }' +
+            '.arm-hero__icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.12); display: inline-flex; align-items: center; justify-content: center; color: #fff; }' +
+            '.arm-hero__title { font-size: 15px; font-weight: 600; line-height: 1.3; }' +
+            '.arm-hero__sub { font-size: 12px; color: rgba(255,255,255,0.75); }' +
+            '.arm-svg-i { width: 14px; height: 14px; vertical-align: -2px; display: inline-block; }' +
+            '.arm-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; line-height: 1.4; }' +
+            '.arm-badge--ok { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }' +
+            '.arm-badge--warn { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }' +
+            '.arm-badge--danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }' +
+            '.arm-badge--info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }' +
+            '.arm-badge--compact { padding: 1px 6px; font-size: 10px; }' +
+            '.arm-workspace { --sg-bg: #f8fafc; --sg-surface: #ffffff; --sg-border: #e2e8f0; --sg-primary: #1d4ed8; --sg-text: #0f172a; --sg-muted: #64748b; background: var(--sg-bg) !important; font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }' +
+            '.arm-workspace .x-panel-header-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 10px 14px !important; }' +
+            '.arm-workspace .x-panel-header-title-default { color: var(--sg-text) !important; font-weight: 600 !important; font-size: 13.5px !important; }' +
+            '.arm-workspace .x-toolbar-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 6px 10px !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 4px 10px !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small:hover { background: #e2e8f0 !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small .x-btn-inner { color: var(--sg-text) !important; font-weight: 500 !important; }' +
+            '.arm-workspace .x-column-header { background: #f8fafc !important; border-bottom: 1px solid var(--sg-border) !important; color: #475569 !important; font-weight: 600 !important; font-size: 12px !important; }' +
+            '.arm-workspace .x-grid-item { background: var(--sg-surface) !important; }' +
+            '.arm-workspace .x-grid-item-alt { background: #fcfcfd !important; }' +
+            '.arm-workspace .x-grid-item-over { background: #f1f5f9 !important; }',
             'audit-rme-custom-style'
         );
 
         var store = Ext.create("auditrekammedis.audit.Store");
 
+        var headerItem = auditrekammedis.Sgkit.hasSgkit() ? {
+            xtype: "sgherobar",
+            judul: "Audit Kelengkapan & Kualitas Rekam Medis",
+            sub: "Pantau kepatuhan dokumen RME, deteksi anomali klinis, dan fast-lane verifikasi klaim",
+            ikon: "checkc",
+            items: [
+                { xtype: "sgaksi", teks: "Muat Ulang", varian: "glass", ikon: "refresh", handler: function() {
+                    me.getController().onSearch();
+                }}
+            ]
+        } : {
+            xtype: "component",
+            html: '<div class="arm-hero">' +
+                  '  <div class="arm-hero__left">' +
+                  '    <div class="arm-hero__icon">' + auditrekammedis.Sgkit.ikon("checkc") + '</div>' +
+                  '    <div>' +
+                  '      <div class="arm-hero__title">Audit Kelengkapan &amp; Kualitas Rekam Medis</div>' +
+                  '      <div class="arm-hero__sub">Pantau kepatuhan dokumen RME, deteksi anomali klinis, dan fast-lane verifikasi klaim</div>' +
+                  '    </div>' +
+                  '  </div>' +
+                  '</div>'
+        };
+
         me.items = [
+            headerItem,
+            {
+                xtype: "container",
+                flex: 1,
+                layout: "border",
+                items: [
             {
                 region: "north",
                 border: false,
@@ -1278,7 +1368,9 @@ Ext.define("auditrekammedis.Workspace", {
                             var anomali = rec.get("JUMLAH_ANOMALI") || 0;
                             var anomaliBadge = "";
                             if (anomali > 0) {
-                                anomaliBadge = ' <span class="badge-anomali badge-anomali-alert" style="padding: 1px 5px; font-size: 9px; vertical-align: middle;" title="' + anomali + ' Catatan Anomali Rekam Medis"><i class="x-fa fa-exclamation-triangle"></i> ' + anomali + '</span>';
+                                anomaliBadge = ' <span title="' + anomali + ' Catatan Anomali Rekam Medis" style="vertical-align: middle;">' +
+                                               auditrekammedis.Sgkit.badge(String(anomali), "danger", "warn", "arm-badge--compact") +
+                                               '</span>';
                             }
                             return '<div style="line-height: 1.35;">' +
                                    '  <b style="color: #0f172a; font-size: 13px;">' + nm + '</b>' + anomaliBadge + '<br>' +
@@ -1297,19 +1389,19 @@ Ext.define("auditrekammedis.Workspace", {
                             var bVal = rec.get("STATUS_KELENGKAPAN_BERKAS");
                             
                             var vLabel = vVal === 2 ? "Selesai" : (vVal === 1 ? "Proses" : "Belum");
-                            var vBg = vVal === 2 ? "#dcfce7" : (vVal === 1 ? "#fef3c7" : "#fee2e2");
-                            var vColor = vVal === 2 ? "#15803d" : (vVal === 1 ? "#b45309" : "#b91c1c");
-                            
+                            var vLevel = vVal === 2 ? "ok" : (vVal === 1 ? "warn" : "danger");
+                            var vIkon = vVal === 2 ? "checkc" : (vVal === 1 ? "clock" : "warn");
+
                             var bLabel = bVal === 2 ? "Lengkap" : "Belum";
-                            var bBg = bVal === 2 ? "#dcfce7" : "#fee2e2";
-                            var bColor = bVal === 2 ? "#15803d" : "#b91c1c";
+                            var bLevel = bVal === 2 ? "ok" : "danger";
+                            var bIkon = bVal === 2 ? "checkc" : "warn";
 
                             return '<div style="line-height: 1.35;">' +
                                    '  <b style="color: #1e293b; font-size: 11px;">' + nmRuangan + '</b><br>' +
                                    '  <span style="color: #64748b; font-size: 10px;">Reg: ' + val + ' | ' + tgl + '</span><br>' +
                                    '  <div style="margin-top: 3px; display: flex; gap: 4px; flex-wrap: wrap;">' +
-                                   '    <span style="font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; background:' + vBg + '; color:' + vColor + '; border:1px solid ' + vColor + ';">VRM: ' + vLabel + '</span>' +
-                                   '    <span style="font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; background:' + bBg + '; color:' + bColor + '; border:1px solid ' + bColor + ';">Klaim: ' + bLabel + '</span>' +
+                                   '    ' + auditrekammedis.Sgkit.badge("VRM: " + vLabel, vLevel, vIkon, "arm-badge--compact") +
+                                   '    ' + auditrekammedis.Sgkit.badge("Klaim: " + bLabel, bLevel, bIkon, "arm-badge--compact") +
                                    '  </div>' +
                                    '</div>';
                         }
@@ -1358,6 +1450,8 @@ Ext.define("auditrekammedis.Workspace", {
                         padding: 16,
                         html: me.getEmptyDetailHtml()
                     }
+                ]
+            }
                 ]
             }
         ];
