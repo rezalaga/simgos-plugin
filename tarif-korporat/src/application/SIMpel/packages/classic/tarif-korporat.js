@@ -17,10 +17,45 @@
             ".tk-guide-step { display: inline-block; background: #1d4ed8; color: #fff; border-radius: 999px; width: 22px; height: 22px; text-align: center; line-height: 22px; font-size: 12px; font-weight: 700; margin-right: 8px; }",
             ".tk-guide table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }",
             ".tk-guide th, .tk-guide td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }",
-            ".tk-guide th { background: #f1f5f9; }"
+            ".tk-guide th { background: #f1f5f9; }",
+            ".tk-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-bottom: 1px solid rgba(255,255,255,0.12); }",
+            ".tk-hero__left { display: flex; align-items: center; gap: 10px; }",
+            ".tk-hero__icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.12); display: inline-flex; align-items: center; justify-content: center; }",
+            ".tk-hero__title { font-size: 15px; font-weight: 600; line-height: 1.3; }",
+            ".tk-hero__sub { font-size: 12px; color: rgba(255,255,255,0.75); }",
+            ".tk-svg-i { width: 15px; height: 15px; vertical-align: -2px; display: inline-block; }"
         ].join("\n"), "tarif-korporat-style");
     }
 })();
+
+Ext.define("tarif.korporat.Sgkit", {
+    singleton: true,
+    svgMap: {
+        "file": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/></g>',
+        "checkc": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/></g>',
+        "refresh": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5"/></g>',
+        "warn": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/></g>'
+    },
+    hasSgkit: function() {
+        return !!(window.sg && sg.kit && sg.kit.HeroBar && sg.kit.ChipStatus && sg.kit.Aksi);
+    },
+    ikon: function(nama, cls) {
+        if (window.sg && sg.kit && sg.kit.IkonKatalog && sg.kit.IkonKatalog.svg) {
+            var s = sg.kit.IkonKatalog.svg(nama, cls || "sgk-i");
+            if (s) return s;
+        }
+        var p = this.svgMap[nama] || "";
+        return p ? '<svg class="' + (cls || "tk-svg-i") + '" viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>" : "";
+    },
+    badge: function(teks, level, ikonNama) {
+        var iconHtml = ikonNama ? (this.ikon(ikonNama) + " ") : "";
+        if (this.hasSgkit()) {
+            var sgkMap = { ok: "final", warn: "belum", danger: "off", info: "info" };
+            return '<span class="sgk-chipst sgk-chipst--' + (sgkMap[level] || "info") + '">' + iconHtml + Ext.String.htmlEncode(teks) + "</span>";
+        }
+        return '<span class="tk-badge tk-badge--' + (level || "info") + '">' + iconHtml + Ext.String.htmlEncode(teks) + "</span>";
+    }
+});
 
 Ext.define("tarif.korporat.Helper", {
     singleton: true,
@@ -77,21 +112,52 @@ Ext.define("tarif.korporat.Helper", {
 Ext.define("tarif.korporat.Workspace", {
     extend: "com.Form",
     xtype: "tarif-korporat-workspace",
-    layout: "fit",
+    layout: { type: "vbox", align: "stretch" },
     initComponent: function() {
         var me = this;
-        me.items = [{
-            xtype: "tabpanel",
-            itemId: "mainTabs",
-            activeTab: (me.config && me.config.activeTab) ? me.config.activeTab : 0,
+        var headerItem = tarif.korporat.Sgkit.hasSgkit() ? {
+            xtype: "sgherobar",
+            judul: "Grup Tarif Perusahaan & Invoice Korporat",
+            sub: "Pengelolaan tarif khusus non-BPJS/non-Umum, kontrak PKS, GL & piutang",
+            ikon: "file",
             items: [
-                me.buildMasterTab(),
-                me.buildTindakanTab(),
-                me.buildInvoiceTab(),
-                me.buildLaporanTab(),
-                me.buildPanduanTab()
+                { xtype: "sgchipstatus", teks: "Zero Core Plugin", jenis: "info", ikon: "checkc" },
+                { xtype: "sgaksi", teks: "Muat Ulang", varian: "glass", ikon: "refresh", handler: function() {
+                    me.reloadAllMaster();
+                    me.reloadInvoices();
+                    me.reloadKandidat();
+                }}
             ]
-        }];
+        } : {
+            xtype: "component",
+            html: '<div class="tk-hero">' +
+                  '  <div class="tk-hero__left">' +
+                  '    <div class="tk-hero__icon">' + tarif.korporat.Sgkit.ikon("file") + '</div>' +
+                  '    <div>' +
+                  '      <div class="tk-hero__title">Grup Tarif Perusahaan &amp; Invoice Korporat</div>' +
+                  '      <div class="tk-hero__sub">Pengelolaan tarif khusus non-BPJS/non-Umum, kontrak PKS, GL &amp; piutang</div>' +
+                  '    </div>' +
+                  '  </div>' +
+                  '  <div>' + tarif.korporat.Sgkit.badge("sgkit + sgikon ready", "info", "checkc") + '</div>' +
+                  '</div>'
+        };
+
+        me.items = [
+            headerItem,
+            {
+                xtype: "tabpanel",
+                itemId: "mainTabs",
+                flex: 1,
+                activeTab: (me.config && me.config.activeTab) ? me.config.activeTab : 0,
+                items: [
+                    me.buildMasterTab(),
+                    me.buildTindakanTab(),
+                    me.buildInvoiceTab(),
+                    me.buildLaporanTab(),
+                    me.buildPanduanTab()
+                ]
+            }
+        ];
         me.callParent(arguments);
         me.on("afterrender", function() {
             me.reloadAllMaster();
