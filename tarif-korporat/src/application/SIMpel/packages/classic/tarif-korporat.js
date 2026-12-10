@@ -9,7 +9,15 @@
             ".tk-badge--ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }",
             ".tk-badge--warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }",
             ".tk-badge--danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }",
-            ".tk-badge--info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }"
+            ".tk-badge--info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }",
+            ".tk-guide { font-family: Arial, sans-serif; color: #1e293b; line-height: 1.6; max-width: 980px; }",
+            ".tk-guide h2 { margin: 0 0 8px 0; color: #0f172a; font-size: 20px; }",
+            ".tk-guide h3 { margin: 18px 0 8px 0; color: #1e3a8a; font-size: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }",
+            ".tk-guide-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }",
+            ".tk-guide-step { display: inline-block; background: #1d4ed8; color: #fff; border-radius: 999px; width: 22px; height: 22px; text-align: center; line-height: 22px; font-size: 12px; font-weight: 700; margin-right: 8px; }",
+            ".tk-guide table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }",
+            ".tk-guide th, .tk-guide td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }",
+            ".tk-guide th { background: #f1f5f9; }"
         ].join("\n"), "tarif-korporat-style");
     }
 })();
@@ -80,7 +88,8 @@ Ext.define("tarif.korporat.Workspace", {
                 me.buildMasterTab(),
                 me.buildTindakanTab(),
                 me.buildInvoiceTab(),
-                me.buildLaporanTab()
+                me.buildLaporanTab(),
+                me.buildPanduanTab()
             ]
         }];
         me.callParent(arguments);
@@ -153,6 +162,51 @@ Ext.define("tarif.korporat.Workspace", {
                     ]
                 }]
             }]
+        };
+    },
+
+    buildPanduanTab: function() {
+        var html = [
+            '<div class="tk-guide">',
+            '  <h2>Panduan Penggunaan Plugin Grup Tarif Perusahaan</h2>',
+            '  <p>Plugin ini digunakan untuk mengelola tarif khusus perusahaan/asuransi (selain Umum dan BPJS), kontrak PKS, diskon/margin, verifikasi berkas Guarantee Letter (GL), penerbitan invoice kolektif, pelunasan piutang, hingga laporan analisa selisih tarif tanpa mengubah core SIMGoS2.</p>',
+            '  <h3>Alur Kerja Operasional</h3>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">1</span><b>Setup Grup Tarif &amp; Kontrak PKS</b> (Tab <i>Master Grup Tarif &amp; PKS</i>)<br>',
+            '  Buat Grup Tarif (atur kode, pembulatan, biaya administrasi %, dan batas minimal/nominal materai). Lalu tambahkan Kontrak PKS untuk memetakan Penjamin Perusahaan beserta tanggal mulai-selesai kontrak dan jatuh tempo piutang.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">2</span><b>Atur Diskon, Margin &amp; Tindakan Khusus</b> (Tab <i>Master Grup Tarif &amp; PKS</i> &amp; <i>Master Tindakan &amp; Approval</i>)<br>',
+            '  Atur aturan global per kategori (Tindakan, Farmasi, Lab, Radiologi, Kamar) atau mapping per tindakan spesifik (Nominal Tetap, Diskon %, atau Markup %). Setiap diskon di atas 20% otomatis berstatus <b>PENDING</b> dan memerlukan persetujuan supervisor melalui tombol <i>Approve Terpilih</i>.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">3</span><b>Verifikasi Berkas &amp; Guarantee Letter (GL)</b> (Tab <i>Invoice, Berkas GL &amp; Pelunasan</i>)<br>',
+            '  Pada grid tagihan pasien yang belum di-invoice, pilih kunjungan lalu klik <i>Verifikasi Berkas / GL</i> untuk mencatat Nomor GL, batas plafon maksimal, persentase tanggungan perusahaan (split billing ekses pasien), serta checklist kelengkapan berkas.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">4</span><b>Generate Batch Invoice, Nota Kredit &amp; Pelunasan</b> (Tab <i>Invoice, Berkas GL &amp; Pelunasan</i>)<br>',
+            '  Centang satu atau beberapa tagihan dari penjamin yang sama, lalu klik <i>Generate Batch Invoice</i>. Invoice berstatus <b>DRAFT</b> dapat diterbitkan (<i>Terbitkan</i>), dicetak (<i>Cetak Invoice</i>), ditandai <i>Dispute</i> jika ada selisih, dikoreksi dengan <i>Nota Kredit</i>, dan dicatat pembayarannya lewat <i>Catat Pelunasan</i>.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">5</span><b>Laporan &amp; Export CSV</b> (Tab <i>Laporan &amp; Export</i>)<br>',
+            '  Pantau <i>Aging Piutang Perusahaan</i> (Belum Jatuh Tempo, 1-30, 31-60, 61-90, &gt;90 hari) dan <i>Analisa Selisih Tarif RS vs Korporat</i>, lalu unduh dalam format CSV untuk tim keuangan.</div>',
+            '  <h3>Prioritas Perhitungan Tarif &amp; Split Billing</h3>',
+            '  <ul>',
+            '    <li><b>Prioritas 1:</b> Mapping tindakan khusus yang berstatus <i>APPROVED</i> (jika ditandai dikecualikan, tidak dikenakan diskon/markup).</li>',
+            '    <li><b>Prioritas 2:</b> Aturan diskon/margin kategori (Tindakan atau Farmasi).</li>',
+            '    <li><b>Split Billing:</b> Jika terdapat batas plafon atau persentase tanggungan &lt; 100%, selisih otomatis dihitung sebagai <i>Ekses Pasien</i> dan sisanya ditagihkan ke perusahaan.</li>',
+            '    <li><b>Biaya Tambahan:</b> Biaya administrasi (%) dan materai ditambahkan otomatis sesuai konfigurasi grup tarif.</li>',
+            '  </ul>',
+            '  <h3>Daftar Hak Akses Modul (GPAM)</h3>',
+            '  <table><thead><tr><th>ID Modul</th><th>Nama Hak Akses</th><th>Fungsi</th></tr></thead><tbody>',
+            '    <tr><td>905001</td><td>GRUP TARIF PERUSAHAAN</td><td>Akses membuka workspace plugin</td></tr>',
+            '    <tr><td>90500101</td><td>MASTER GRUP TARIF &amp; PKS</td><td>Tambah/ubah Grup Tarif, PKS, dan Aturan Kategori</td></tr>',
+            '    <tr><td>90500102</td><td>MASTER TINDAKAN, PAKET &amp; MARGIN</td><td>Mapping tindakan khusus per grup tarif</td></tr>',
+            '    <tr><td>90500103</td><td>APPROVAL TARIF &amp; DISKON KHUSUS</td><td>Approve/Reject diskon tindakan di atas 20%</td></tr>',
+            '    <tr><td>90500104</td><td>INVOICE &amp; PENAGIHAN PERUSAHAAN</td><td>Generate, Terbitkan, Dispute, dan Nota Kredit Invoice</td></tr>',
+            '    <tr><td>90500105</td><td>VERIFIKASI BERKAS, GL &amp; PELUNASAN</td><td>Checklist berkas GL dan pencatatan pelunasan piutang</td></tr>',
+            '    <tr><td>90500106</td><td>LAPORAN PIUTANG, AGING &amp; ANALISA TARIF</td><td>Melihat dan export laporan keuangan korporat</td></tr>',
+            '  </tbody></table>',
+            '</div>'
+        ].join("\n");
+
+        return {
+            title: "Panduan Penggunaan",
+            iconCls: "x-fa fa-question-circle",
+            autoScroll: true,
+            bodyPadding: 20,
+            html: html
         };
     },
 
@@ -252,6 +306,51 @@ Ext.define("tarif.korporat.Workspace", {
         };
     },
 
+    buildPanduanTab: function() {
+        var html = [
+            '<div class="tk-guide">',
+            '  <h2>Panduan Penggunaan Plugin Grup Tarif Perusahaan</h2>',
+            '  <p>Plugin ini digunakan untuk mengelola tarif khusus perusahaan/asuransi (selain Umum dan BPJS), kontrak PKS, diskon/margin, verifikasi berkas Guarantee Letter (GL), penerbitan invoice kolektif, pelunasan piutang, hingga laporan analisa selisih tarif tanpa mengubah core SIMGoS2.</p>',
+            '  <h3>Alur Kerja Operasional</h3>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">1</span><b>Setup Grup Tarif &amp; Kontrak PKS</b> (Tab <i>Master Grup Tarif &amp; PKS</i>)<br>',
+            '  Buat Grup Tarif (atur kode, pembulatan, biaya administrasi %, dan batas minimal/nominal materai). Lalu tambahkan Kontrak PKS untuk memetakan Penjamin Perusahaan beserta tanggal mulai-selesai kontrak dan jatuh tempo piutang.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">2</span><b>Atur Diskon, Margin &amp; Tindakan Khusus</b> (Tab <i>Master Grup Tarif &amp; PKS</i> &amp; <i>Master Tindakan &amp; Approval</i>)<br>',
+            '  Atur aturan global per kategori (Tindakan, Farmasi, Lab, Radiologi, Kamar) atau mapping per tindakan spesifik (Nominal Tetap, Diskon %, atau Markup %). Setiap diskon di atas 20% otomatis berstatus <b>PENDING</b> dan memerlukan persetujuan supervisor melalui tombol <i>Approve Terpilih</i>.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">3</span><b>Verifikasi Berkas &amp; Guarantee Letter (GL)</b> (Tab <i>Invoice, Berkas GL &amp; Pelunasan</i>)<br>',
+            '  Pada grid tagihan pasien yang belum di-invoice, pilih kunjungan lalu klik <i>Verifikasi Berkas / GL</i> untuk mencatat Nomor GL, batas plafon maksimal, persentase tanggungan perusahaan (split billing ekses pasien), serta checklist kelengkapan berkas.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">4</span><b>Generate Batch Invoice, Nota Kredit &amp; Pelunasan</b> (Tab <i>Invoice, Berkas GL &amp; Pelunasan</i>)<br>',
+            '  Centang satu atau beberapa tagihan dari penjamin yang sama, lalu klik <i>Generate Batch Invoice</i>. Invoice berstatus <b>DRAFT</b> dapat diterbitkan (<i>Terbitkan</i>), dicetak (<i>Cetak Invoice</i>), ditandai <i>Dispute</i> jika ada selisih, dikoreksi dengan <i>Nota Kredit</i>, dan dicatat pembayarannya lewat <i>Catat Pelunasan</i>.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">5</span><b>Laporan &amp; Export CSV</b> (Tab <i>Laporan &amp; Export</i>)<br>',
+            '  Pantau <i>Aging Piutang Perusahaan</i> (Belum Jatuh Tempo, 1-30, 31-60, 61-90, &gt;90 hari) dan <i>Analisa Selisih Tarif RS vs Korporat</i>, lalu unduh dalam format CSV untuk tim keuangan.</div>',
+            '  <h3>Prioritas Perhitungan Tarif &amp; Split Billing</h3>',
+            '  <ul>',
+            '    <li><b>Prioritas 1:</b> Mapping tindakan khusus yang berstatus <i>APPROVED</i> (jika ditandai dikecualikan, tidak dikenakan diskon/markup).</li>',
+            '    <li><b>Prioritas 2:</b> Aturan diskon/margin kategori (Tindakan atau Farmasi).</li>',
+            '    <li><b>Split Billing:</b> Jika terdapat batas plafon atau persentase tanggungan &lt; 100%, selisih otomatis dihitung sebagai <i>Ekses Pasien</i> dan sisanya ditagihkan ke perusahaan.</li>',
+            '    <li><b>Biaya Tambahan:</b> Biaya administrasi (%) dan materai ditambahkan otomatis sesuai konfigurasi grup tarif.</li>',
+            '  </ul>',
+            '  <h3>Daftar Hak Akses Modul (GPAM)</h3>',
+            '  <table><thead><tr><th>ID Modul</th><th>Nama Hak Akses</th><th>Fungsi</th></tr></thead><tbody>',
+            '    <tr><td>905001</td><td>GRUP TARIF PERUSAHAAN</td><td>Akses membuka workspace plugin</td></tr>',
+            '    <tr><td>90500101</td><td>MASTER GRUP TARIF &amp; PKS</td><td>Tambah/ubah Grup Tarif, PKS, dan Aturan Kategori</td></tr>',
+            '    <tr><td>90500102</td><td>MASTER TINDAKAN, PAKET &amp; MARGIN</td><td>Mapping tindakan khusus per grup tarif</td></tr>',
+            '    <tr><td>90500103</td><td>APPROVAL TARIF &amp; DISKON KHUSUS</td><td>Approve/Reject diskon tindakan di atas 20%</td></tr>',
+            '    <tr><td>90500104</td><td>INVOICE &amp; PENAGIHAN PERUSAHAAN</td><td>Generate, Terbitkan, Dispute, dan Nota Kredit Invoice</td></tr>',
+            '    <tr><td>90500105</td><td>VERIFIKASI BERKAS, GL &amp; PELUNASAN</td><td>Checklist berkas GL dan pencatatan pelunasan piutang</td></tr>',
+            '    <tr><td>90500106</td><td>LAPORAN PIUTANG, AGING &amp; ANALISA TARIF</td><td>Melihat dan export laporan keuangan korporat</td></tr>',
+            '  </tbody></table>',
+            '</div>'
+        ].join("\n");
+
+        return {
+            title: "Panduan Penggunaan",
+            iconCls: "x-fa fa-question-circle",
+            autoScroll: true,
+            bodyPadding: 20,
+            html: html
+        };
+    },
+
     buildLaporanTab: function() {
         var me = this;
         me.agingStore = Ext.create("Ext.data.Store", { fields: ["PENJAMIN_NAMA", "BELUM_JATUH_TEMPO", "AGING_1_30", "AGING_31_60", "AGING_61_90", "AGING_GT_90", "TOTAL_PIUTANG"] });
@@ -318,6 +417,51 @@ Ext.define("tarif.korporat.Workspace", {
                     { text: "Selisih Netto", dataIndex: "SELISIH_NETTO", width: 130, align: "right", renderer: tarif.korporat.Helper.formatRp }
                 ]
             }]
+        };
+    },
+
+    buildPanduanTab: function() {
+        var html = [
+            '<div class="tk-guide">',
+            '  <h2>Panduan Penggunaan Plugin Grup Tarif Perusahaan</h2>',
+            '  <p>Plugin ini digunakan untuk mengelola tarif khusus perusahaan/asuransi (selain Umum dan BPJS), kontrak PKS, diskon/margin, verifikasi berkas Guarantee Letter (GL), penerbitan invoice kolektif, pelunasan piutang, hingga laporan analisa selisih tarif tanpa mengubah core SIMGoS2.</p>',
+            '  <h3>Alur Kerja Operasional</h3>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">1</span><b>Setup Grup Tarif &amp; Kontrak PKS</b> (Tab <i>Master Grup Tarif &amp; PKS</i>)<br>',
+            '  Buat Grup Tarif (atur kode, pembulatan, biaya administrasi %, dan batas minimal/nominal materai). Lalu tambahkan Kontrak PKS untuk memetakan Penjamin Perusahaan beserta tanggal mulai-selesai kontrak dan jatuh tempo piutang.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">2</span><b>Atur Diskon, Margin &amp; Tindakan Khusus</b> (Tab <i>Master Grup Tarif &amp; PKS</i> &amp; <i>Master Tindakan &amp; Approval</i>)<br>',
+            '  Atur aturan global per kategori (Tindakan, Farmasi, Lab, Radiologi, Kamar) atau mapping per tindakan spesifik (Nominal Tetap, Diskon %, atau Markup %). Setiap diskon di atas 20% otomatis berstatus <b>PENDING</b> dan memerlukan persetujuan supervisor melalui tombol <i>Approve Terpilih</i>.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">3</span><b>Verifikasi Berkas &amp; Guarantee Letter (GL)</b> (Tab <i>Invoice, Berkas GL &amp; Pelunasan</i>)<br>',
+            '  Pada grid tagihan pasien yang belum di-invoice, pilih kunjungan lalu klik <i>Verifikasi Berkas / GL</i> untuk mencatat Nomor GL, batas plafon maksimal, persentase tanggungan perusahaan (split billing ekses pasien), serta checklist kelengkapan berkas.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">4</span><b>Generate Batch Invoice, Nota Kredit &amp; Pelunasan</b> (Tab <i>Invoice, Berkas GL &amp; Pelunasan</i>)<br>',
+            '  Centang satu atau beberapa tagihan dari penjamin yang sama, lalu klik <i>Generate Batch Invoice</i>. Invoice berstatus <b>DRAFT</b> dapat diterbitkan (<i>Terbitkan</i>), dicetak (<i>Cetak Invoice</i>), ditandai <i>Dispute</i> jika ada selisih, dikoreksi dengan <i>Nota Kredit</i>, dan dicatat pembayarannya lewat <i>Catat Pelunasan</i>.</div>',
+            '  <div class="tk-guide-card"><span class="tk-guide-step">5</span><b>Laporan &amp; Export CSV</b> (Tab <i>Laporan &amp; Export</i>)<br>',
+            '  Pantau <i>Aging Piutang Perusahaan</i> (Belum Jatuh Tempo, 1-30, 31-60, 61-90, &gt;90 hari) dan <i>Analisa Selisih Tarif RS vs Korporat</i>, lalu unduh dalam format CSV untuk tim keuangan.</div>',
+            '  <h3>Prioritas Perhitungan Tarif &amp; Split Billing</h3>',
+            '  <ul>',
+            '    <li><b>Prioritas 1:</b> Mapping tindakan khusus yang berstatus <i>APPROVED</i> (jika ditandai dikecualikan, tidak dikenakan diskon/markup).</li>',
+            '    <li><b>Prioritas 2:</b> Aturan diskon/margin kategori (Tindakan atau Farmasi).</li>',
+            '    <li><b>Split Billing:</b> Jika terdapat batas plafon atau persentase tanggungan &lt; 100%, selisih otomatis dihitung sebagai <i>Ekses Pasien</i> dan sisanya ditagihkan ke perusahaan.</li>',
+            '    <li><b>Biaya Tambahan:</b> Biaya administrasi (%) dan materai ditambahkan otomatis sesuai konfigurasi grup tarif.</li>',
+            '  </ul>',
+            '  <h3>Daftar Hak Akses Modul (GPAM)</h3>',
+            '  <table><thead><tr><th>ID Modul</th><th>Nama Hak Akses</th><th>Fungsi</th></tr></thead><tbody>',
+            '    <tr><td>905001</td><td>GRUP TARIF PERUSAHAAN</td><td>Akses membuka workspace plugin</td></tr>',
+            '    <tr><td>90500101</td><td>MASTER GRUP TARIF &amp; PKS</td><td>Tambah/ubah Grup Tarif, PKS, dan Aturan Kategori</td></tr>',
+            '    <tr><td>90500102</td><td>MASTER TINDAKAN, PAKET &amp; MARGIN</td><td>Mapping tindakan khusus per grup tarif</td></tr>',
+            '    <tr><td>90500103</td><td>APPROVAL TARIF &amp; DISKON KHUSUS</td><td>Approve/Reject diskon tindakan di atas 20%</td></tr>',
+            '    <tr><td>90500104</td><td>INVOICE &amp; PENAGIHAN PERUSAHAAN</td><td>Generate, Terbitkan, Dispute, dan Nota Kredit Invoice</td></tr>',
+            '    <tr><td>90500105</td><td>VERIFIKASI BERKAS, GL &amp; PELUNASAN</td><td>Checklist berkas GL dan pencatatan pelunasan piutang</td></tr>',
+            '    <tr><td>90500106</td><td>LAPORAN PIUTANG, AGING &amp; ANALISA TARIF</td><td>Melihat dan export laporan keuangan korporat</td></tr>',
+            '  </tbody></table>',
+            '</div>'
+        ].join("\n");
+
+        return {
+            title: "Panduan Penggunaan",
+            iconCls: "x-fa fa-question-circle",
+            autoScroll: true,
+            bodyPadding: 20,
+            html: html
         };
     },
 
