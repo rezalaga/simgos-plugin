@@ -20,11 +20,17 @@ class TindakanResource extends Resource
         }
         $p = (array) $params;
         $type = isset($p['TYPE']) ? strtolower(trim($p['TYPE'])) : 'mapping';
+
         if ($type === 'master_tindakan') {
             $res = $this->service->searchMasterTindakan($p);
+        } elseif ($type === 'browse_master') {
+            $res = $this->service->browseMasterWithMapping($p);
+        } elseif ($type === 'referensi') {
+            $res = $this->service->loadReferensi();
         } else {
             $res = $this->service->loadMappingTindakan($p);
         }
+
         return [
             'success' => true,
             'total' => $res['total'],
@@ -51,10 +57,16 @@ class TindakanResource extends Resource
         }
 
         try {
+            if ($action === 'bulk_import') {
+                $res = $this->service->bulkImportFromMaster($d, $userId);
+                return ['success' => true, 'data' => $res];
+            }
             $res = $this->service->saveMappingTindakan($d, $userId);
             return ['success' => true, 'data' => $res];
         } catch (\InvalidArgumentException $e) {
             return new ApiProblem(400, $e->getMessage());
+        } catch (\Throwable $e) {
+            return new ApiProblem(500, 'Gagal memproses master tindakan: ' . $e->getMessage());
         }
     }
 

@@ -70,7 +70,7 @@ return [
             'entity_http_methods' => ['GET', 'PUT', 'DELETE'],
             'collection_http_methods' => ['GET', 'POST'],
             'collection_query_whitelist' => [
-                'TYPE', 'GRUP_TARIF_ID', 'APPROVAL_STATUS', 'QUERY', 'page', 'start', 'limit', 'sort', 'dir',
+                'TYPE', 'GRUP_TARIF_ID', 'KELAS', 'JENIS', 'APPROVAL_STATUS', 'QUERY', 'page', 'start', 'limit', 'sort', 'dir',
             ],
             'page_size' => 25,
             'page_size_param' => 'limit',

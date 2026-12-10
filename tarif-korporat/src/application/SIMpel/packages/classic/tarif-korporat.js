@@ -212,32 +212,169 @@ Ext.define("tarif.korporat.Workspace", {
 
     buildTindakanTab: function() {
         var me = this;
-        me.tindakanMapStore = Ext.create("Ext.data.Store", { fields: ["ID", "GRUP_NAMA", "TINDAKAN_NAMA", "KELAS", "TIPE_TARIF", "TARIF_UMUM", "TARIF_TETAP", "PERSENTASE", "DIKECUALIKAN", "BEBAN_KOMPONEN", "APPROVAL_STATUS"] });
-        return {
+        me.kelasStore = Ext.create("Ext.data.Store", { fields: ["ID", "DESKRIPSI"] });
+        me.jenisTindakanStore = Ext.create("Ext.data.Store", { fields: ["ID", "DESKRIPSI"] });
+        me.tindakanMapStore = Ext.create("Ext.data.Store", {
+            fields: ["ID", "GRUP_TARIF_ID", "GRUP_NAMA", "TINDAKAN", "TINDAKAN_NAMA", "JENIS_NAMA", "KELAS", "TIPE_TARIF", "TARIF_UMUM", "TARIF_TETAP", "PERSENTASE", "DIKECUALIKAN", "BEBAN_KOMPONEN", "APPROVAL_STATUS"],
+            pageSize: 25,
+            proxy: {
+                type: "ajax",
+                url: tarif.korporat.Helper.apiBase() + "tarif-korporat/tindakan",
+                reader: { type: "json", rootProperty: "data", totalProperty: "total" }
+            }
+        });
+
+        var grid = Ext.create("Ext.grid.Panel", {
             title: "Master Tindakan & Approval",
-            xtype: "grid",
+            itemId: "gridTindakan",
             store: me.tindakanMapStore,
+            plugins: [{
+                ptype: "cellediting",
+                clicksToEdit: 1,
+                listeners: {
+                    edit: function(editor, ctx) {
+                        var rec = ctx.record;
+                        var grupId = grid.down("#cbTindakanGrup").getValue();
+                        var kelasId = grid.down("#cbTindakanKelas").getValue();
+                        if (!grupId) {
+                            Ext.Msg.alert("Info", "Pilih Grup Tarif di toolbar terlebih dahulu sebelum mengedit tarif inline");
+                            rec.reject();
+                            return;
+                        }
+                        var tipe = rec.get("TIPE_TARIF");
+                        if (!tipe || tipe === "BELUM_DIMAPPING") tipe = "NOMINAL_TETAP";
+                        tarif.korporat.Helper.request({
+                            path: "tarif-korporat/tindakan",
+                            method: "POST",
+                            jsonData: {
+                                GRUP_TARIF_ID: grupId,
+                                TINDAKAN: rec.get("TINDAKAN"),
+                                KELAS: kelasId !== null ? kelasId : (rec.get("KELAS") || 0),
+                                TIPE_TARIF: tipe,
+                                TARIF_TETAP: rec.get("TARIF_TETAP") || 0,
+                                PERSENTASE: rec.get("PERSENTASE") || 0,
+                                BEBAN_KOMPONEN: rec.get("BEBAN_KOMPONEN") || "PROPORSIONAL"
+                            },
+                            success: function() {
+                                rec.commit();
+                                me.reloadTindakan();
+                            }
+                        });
+                    }
+                }
+            }],
             tbar: [
-                { text: "Mapping Tindakan Khusus", iconCls: "x-fa fa-plus", handler: function() { me.openTindakanForm(); } },
-                { text: "Approve Terpilih", iconCls: "x-fa fa-check", handler: function() { me.approveTindakan(this.up("grid"), "approve"); } },
-                { text: "Reject Terpilih", iconCls: "x-fa fa-times", handler: function() { me.approveTindakan(this.up("grid"), "reject"); } },
+                {
+                    xtype: "combobox",
+                    itemId: "cbTindakanGrup",
+                    emptyText: "Pilih Grup Tarif...",
+                    width: 190,
+                    store: me.grupStore,
+                    displayField: "NAMA",
+                    valueField: "ID",
+                    queryMode: "local",
+                    editable: false,
+                    listeners: { change: function() { me.reloadTindakan(1); } }
+                },
+                {
+                    xtype: "combobox",
+                    itemId: "cbTindakanKelas",
+                    emptyText: "Kelas",
+                    width: 120,
+                    store: me.kelasStore,
+                    displayField: "DESKRIPSI",
+                    valueField: "ID",
+                    queryMode: "local",
+                    editable: false,
+                    value: 0,
+                    listeners: { change: function() { me.reloadTindakan(1); } }
+                },
+                {
+                    xtype: "combobox",
+                    itemId: "cbTindakanJenis",
+                    emptyText: "Semua Jenis",
+                    width: 150,
+                    store: me.jenisTindakanStore,
+                    displayField: "DESKRIPSI",
+                    valueField: "ID",
+                    queryMode: "local",
+                    listeners: { change: function() { me.reloadTindakan(1); } }
+                },
+                {
+                    xtype: "textfield",
+                    itemId: "txtCariTindakan",
+                    emptyText: "Cari nama tindakan...",
+                    width: 180,
+                    listeners: {
+                        specialkey: function(f, e) { if (e.getKey() === e.ENTER) me.reloadTindakan(1); }
+                    }
+                },
+                {
+                    xtype: "combobox",
+                    itemId: "cbModeTindakan",
+                    width: 165,
+                    store: [
+                        ["browse_master", "Semua Master (1850+)"],
+                        ["mapping", "Sudah Dimapping"]
+                    ],
+                    value: "browse_master",
+                    editable: false,
+                    listeners: { change: function() { me.reloadTindakan(1); } }
+                },
                 "->",
-                { text: "Refresh", iconCls: "x-fa fa-sync", handler: function() { me.reloadTindakan(); } }
+                { text: "Import Massal", iconCls: "x-fa fa-download", handler: function() { me.openBulkImportForm(); } },
+                { text: "Approve", iconCls: "x-fa fa-check", handler: function() { me.approveTindakan(grid, "approve"); } },
+                { text: "Reject", iconCls: "x-fa fa-times", handler: function() { me.approveTindakan(grid, "reject"); } }
             ],
+            bbar: {
+                xtype: "pagingtoolbar",
+                store: me.tindakanMapStore,
+                displayInfo: true
+            },
             columns: [
-                { text: "Grup Tarif", dataIndex: "GRUP_NAMA", width: 180 },
-                { text: "Tindakan", dataIndex: "TINDAKAN_NAMA", flex: 1 },
-                { text: "Tipe", dataIndex: "TIPE_TARIF", width: 130 },
-                { text: "Tarif RS", dataIndex: "TARIF_UMUM", width: 120, align: "right", renderer: tarif.korporat.Helper.formatRp },
-                { text: "Tarif Khusus", dataIndex: "TARIF_TETAP", width: 120, align: "right", renderer: tarif.korporat.Helper.formatRp },
-                { text: "Persen (%)", dataIndex: "PERSENTASE", width: 90, align: "right" },
-                { text: "Beban", dataIndex: "BEBAN_KOMPONEN", width: 110 },
-                { text: "Approval", dataIndex: "APPROVAL_STATUS", width: 110, renderer: function(v) {
-                    var cls = v === "APPROVED" ? "tk-badge--ok" : (v === "PENDING" ? "tk-badge--warn" : "tk-badge--danger");
-                    return '<span class="tk-badge ' + cls + '">' + v + '</span>';
-                }}
+                { text: "Jenis", dataIndex: "JENIS_NAMA", width: 130 },
+                { text: "Nama Tindakan (Master)", dataIndex: "TINDAKAN_NAMA", flex: 1 },
+                { text: "Tarif RS", dataIndex: "TARIF_UMUM", width: 115, align: "right", renderer: tarif.korporat.Helper.formatRp },
+                {
+                    text: "Tipe Tarif (Klik Edit)",
+                    dataIndex: "TIPE_TARIF",
+                    width: 145,
+                    editor: { xtype: "combobox", store: ["NOMINAL_TETAP", "DISKON_PERSEN", "MARKUP_PERSEN"], editable: false }
+                },
+                {
+                    text: "Tarif Khusus (Rp)",
+                    dataIndex: "TARIF_TETAP",
+                    width: 125,
+                    align: "right",
+                    renderer: tarif.korporat.Helper.formatRp,
+                    editor: { xtype: "numberfield", minValue: 0 }
+                },
+                {
+                    text: "Persen (%)",
+                    dataIndex: "PERSENTASE",
+                    width: 90,
+                    align: "right",
+                    editor: { xtype: "numberfield", minValue: 0, maxValue: 100 }
+                },
+                {
+                    text: "Beban",
+                    dataIndex: "BEBAN_KOMPONEN",
+                    width: 115,
+                    editor: { xtype: "combobox", store: ["PROPORSIONAL", "SARANA", "PELAYANAN"], editable: false }
+                },
+                {
+                    text: "Approval",
+                    dataIndex: "APPROVAL_STATUS",
+                    width: 105,
+                    renderer: function(v) {
+                        if (!v || v === "-") return '<span class="tk-badge tk-badge--info">BELUM</span>';
+                        var cls = v === "APPROVED" ? "tk-badge--ok" : (v === "PENDING" ? "tk-badge--warn" : "tk-badge--danger");
+                        return '<span class="tk-badge ' + cls + '">' + v + '</span>';
+                    }
+                }
             ]
-        };
+        });
+        return grid;
     },
 
     buildInvoiceTab: function() {
@@ -471,12 +608,78 @@ Ext.define("tarif.korporat.Workspace", {
         tarif.korporat.Helper.request({ path: "tarif-korporat/grup-tarif?TYPE=pks", success: function(j) { me.pksStore.loadData(j.data || []); } });
         tarif.korporat.Helper.request({ path: "tarif-korporat/grup-tarif?TYPE=aturan", success: function(j) { me.aturanStore.loadData(j.data || []); } });
         tarif.korporat.Helper.request({ path: "tarif-korporat/grup-tarif?TYPE=penjamin", success: function(j) { me.penjaminStore.loadData(j.data || []); } });
-        me.reloadTindakan();
+        tarif.korporat.Helper.request({
+            path: "tarif-korporat/tindakan?TYPE=referensi",
+            success: function(j) {
+                var d = j.data || {};
+                if (me.kelasStore) me.kelasStore.loadData(d.kelas || []);
+                if (me.jenisTindakanStore) me.jenisTindakanStore.loadData(d.jenis || []);
+            }
+        });
+        me.reloadTindakan(1);
     },
 
-    reloadTindakan: function() {
+    reloadTindakan: function(page) {
+        var me = this,
+            grid = me.down("#gridTindakan");
+        if (!grid) return;
+        var extra = {
+            TYPE: grid.down("#cbModeTindakan").getValue() || "browse_master",
+            GRUP_TARIF_ID: grid.down("#cbTindakanGrup").getValue() || 0,
+            KELAS: grid.down("#cbTindakanKelas").getValue(),
+            JENIS: grid.down("#cbTindakanJenis").getValue(),
+            QUERY: Ext.String.trim(grid.down("#txtCariTindakan").getValue() || "")
+        };
+        me.tindakanMapStore.getProxy().setExtraParams(extra);
+        if (page) {
+            me.tindakanMapStore.loadPage(page);
+        } else {
+            me.tindakanMapStore.load();
+        }
+    },
+
+    openBulkImportForm: function() {
         var me = this;
-        tarif.korporat.Helper.request({ path: "tarif-korporat/tindakan", success: function(j) { me.tindakanMapStore.loadData(j.data || []); } });
+        var win = Ext.create("Ext.window.Window", {
+            title: "Import Massal dari Master Tindakan RS",
+            width: 470,
+            modal: true,
+            layout: "fit",
+            items: [{
+                xtype: "form",
+                bodyPadding: 15,
+                defaults: { anchor: "100%", labelWidth: 150 },
+                items: [
+                    { xtype: "combobox", name: "GRUP_TARIF_ID", fieldLabel: "Grup Tarif Tujuan", store: me.grupStore, displayField: "NAMA", valueField: "ID", queryMode: "local", editable: false, allowBlank: false },
+                    { xtype: "combobox", name: "KELAS", fieldLabel: "Kelas Tarif", store: me.kelasStore, displayField: "DESKRIPSI", valueField: "ID", queryMode: "local", editable: false, value: 0 },
+                    { xtype: "combobox", name: "JENIS", fieldLabel: "Filter Jenis (Opsional)", store: me.jenisTindakanStore, displayField: "DESKRIPSI", valueField: "ID", queryMode: "local" },
+                    { xtype: "combobox", name: "TIPE_TARIF", fieldLabel: "Skema Tarif Awal", store: ["DISKON_PERSEN", "MARKUP_PERSEN", "NOMINAL_TETAP"], value: "DISKON_PERSEN", editable: false },
+                    { xtype: "numberfield", name: "PERSENTASE", fieldLabel: "Persentase (%)", value: 0, minValue: 0, maxValue: 100 },
+                    { xtype: "combobox", name: "BEBAN_KOMPONEN", fieldLabel: "Beban Komponen", store: ["PROPORSIONAL", "SARANA", "PELAYANAN"], value: "PROPORSIONAL", editable: false },
+                    { xtype: "checkbox", name: "ONLY_UNMAPPED", boxLabel: "Hanya import tindakan yang belum dimapping", inputValue: 1, checked: true }
+                ],
+                buttons: [{
+                    text: "Jalankan Import Massal",
+                    handler: function() {
+                        var form = this.up("form").getForm();
+                        if (!form.isValid()) return;
+                        var vals = form.getValues();
+                        vals.ACTION = "bulk_import";
+                        tarif.korporat.Helper.request({
+                            path: "tarif-korporat/tindakan",
+                            method: "POST",
+                            jsonData: vals,
+                            success: function(j) {
+                                win.close();
+                                Ext.Msg.alert("Import Selesai", "Berhasil memproses " + ((j.data && j.data.affected_rows) || 0) + " tindakan dari master.");
+                                me.reloadTindakan(1);
+                            }
+                        });
+                    }
+                }]
+            }]
+        });
+        win.show();
     },
 
     reloadKandidat: function() {
