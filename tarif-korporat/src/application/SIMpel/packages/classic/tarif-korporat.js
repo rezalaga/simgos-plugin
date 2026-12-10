@@ -138,7 +138,6 @@ Ext.define("tarif.korporat.Workspace", {
                   '      <div class="tk-hero__sub">Pengelolaan tarif khusus non-BPJS/non-Umum, kontrak PKS, GL &amp; piutang</div>' +
                   '    </div>' +
                   '  </div>' +
-                  '  <div>' + tarif.korporat.Sgkit.badge("sgkit + sgikon ready", "info", "checkc") + '</div>' +
                   '</div>'
         };
 
