@@ -14,10 +14,59 @@
             ".moe-summary-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }",
             ".moe-summary-chip--red { background: #fef2f2; color: #991b1b; border-color: #fecaca; }",
             ".moe-summary-chip--amber { background: #fffbeb; color: #92400e; border-color: #fde68a; }",
-            ".moe-summary-chip--blue { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }"
+            ".moe-summary-chip--blue { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }",
+            ".moe-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border-bottom: 1px solid rgba(255,255,255,0.12); }",
+            ".moe-hero__left { display: flex; align-items: center; gap: 10px; }",
+            ".moe-hero__icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.12); display: inline-flex; align-items: center; justify-content: center; }",
+            ".moe-hero__title { font-size: 15px; font-weight: 600; line-height: 1.3; }",
+            ".moe-hero__sub { font-size: 12px; color: rgba(255,255,255,0.75); }",
+            ".moe-svg-i { width: 15px; height: 15px; vertical-align: -2px; display: inline-block; }",
+            ".moe-workspace { --sg-bg: #f8fafc; --sg-surface: #ffffff; --sg-border: #e2e8f0; --sg-primary: #1d4ed8; --sg-text: #0f172a; --sg-muted: #64748b; background: var(--sg-bg) !important; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }",
+            ".moe-workspace .x-panel-header-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 10px 14px !important; }",
+            ".moe-workspace .x-toolbar-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 6px 10px !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 4px 10px !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small:hover { background: #e2e8f0 !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small .x-btn-inner { color: var(--sg-text) !important; font-weight: 500 !important; }",
+            ".moe-workspace .x-column-header { background: #f8fafc !important; border-bottom: 1px solid var(--sg-border) !important; color: #475569 !important; font-weight: 600 !important; font-size: 12px !important; }",
+            ".moe-workspace .x-grid-item { background: var(--sg-surface) !important; }",
+            ".moe-workspace .x-grid-item-alt { background: #fcfcfd !important; }",
+            ".moe-workspace .x-grid-item-over { background: #f1f5f9 !important; }",
+            ".moe-workspace .x-grid-item-selected { background: #eff6ff !important; }",
+            ".moe-workspace .x-grid-cell-inner { padding: 8px 10px !important; font-size: 12.5px !important; color: var(--sg-text) !important; }"
         ].join("\n"), "monitoring-order-eresep-style");
     }
 })();
+
+Ext.define("monitoring.ordereresep.Sgkit", {
+    singleton: true,
+    svgMap: {
+        "file": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/></g>',
+        "checkc": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/></g>',
+        "refresh": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5"/></g>',
+        "warn": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/></g>',
+        "clock": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></g>'
+    },
+    hasSgkit: function() {
+        return !!(window.sg && sg.kit && sg.kit.HeroBar && sg.kit.ChipStatus && sg.kit.Aksi);
+    },
+    ikon: function(nama, cls) {
+        if (window.sg && sg.kit && sg.kit.IkonKatalog && sg.kit.IkonKatalog.svg) {
+            var s = sg.kit.IkonKatalog.svg(nama, cls || "sgk-i");
+            if (s) return s;
+        }
+        var p = this.svgMap[nama] || this.svgMap["file"];
+        return p ? '<svg class="' + (cls || "moe-svg-i") + '" viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>" : "";
+    },
+    badge: function(teks, level, ikonNama) {
+        var iconHtml = ikonNama ? (this.ikon(ikonNama) + " ") : "";
+        if (this.hasSgkit()) {
+            var sgkMap = { ok: "final", warn: "belum", danger: "off", info: "info" };
+            return '<span class="sgk-chipst sgk-chipst--' + (sgkMap[level] || "info") + '">' + iconHtml + Ext.String.htmlEncode(teks) + "</span>";
+        }
+        var fbMap = { ok: "moe-badge--belum-diserahkan", warn: "moe-badge--belum-final", danger: "moe-badge--belum-diterima", info: "moe-badge--belum-diserahkan" };
+        return '<span class="moe-badge ' + (fbMap[level] || "moe-badge--belum-diserahkan") + '">' + iconHtml + Ext.String.htmlEncode(teks) + "</span>";
+    }
+});
 
 Ext.define("monitoring.ordereresep.Model", {
     extend: "data.model.Model",
@@ -380,16 +429,19 @@ Ext.define("monitoring.ordereresep.Grid", {
         {
             text: "Status",
             dataIndex: "STATUS_MONITORING",
-            width: 145,
+            width: 165,
             align: "center",
             renderer: function(v) {
                 var map = {
-                    BELUM_DITERIMA: ["Belum Diterima", "moe-badge--belum-diterima"],
-                    BELUM_FINAL: ["Belum Final", "moe-badge--belum-final"],
-                    BELUM_DISERAHKAN: ["Belum Diserahkan", "moe-badge--belum-diserahkan"]
+                    BELUM_DITERIMA: ["Belum Diterima", "danger", "warn"],
+                    BELUM_FINAL: ["Belum Final", "warn", "clock"],
+                    BELUM_DISERAHKAN: ["Belum Diserahkan", "info", "checkc"]
                 };
-                var item = map[v] || [v || "-", ""];
-                return '<span class="moe-badge ' + item[1] + '">' + Ext.String.htmlEncode(item[0]) + "</span>";
+                var item = map[v];
+                if (!item) {
+                    return monitoring.ordereresep.Sgkit.badge(v || "-", "info", "file");
+                }
+                return monitoring.ordereresep.Sgkit.badge(item[0], item[1], item[2]);
             }
         },
         {
@@ -524,8 +576,9 @@ Ext.define("monitoring.ordereresep.Workspace", {
     extend: "com.Form",
     xtype: "monitoring-ordereresep-workspace",
     controller: "monitoring-ordereresep-workspace",
-    layout: "border",
-    bodyPadding: 6,
+    cls: "moe-workspace",
+    layout: { type: "vbox", align: "stretch" },
+    bodyPadding: 0,
     viewModel: {
         data: {
             loading: false,
@@ -539,17 +592,43 @@ Ext.define("monitoring.ordereresep.Workspace", {
         activate: "onActivate",
         deactivate: "onDeactivate"
     },
-    items: [
-        {
-            region: "north",
-            xtype: "panel",
-            bodyPadding: 8,
-            margin: "0 0 6 0",
-            layout: {
-                type: "vbox",
-                align: "stretch"
-            },
+    initComponent: function() {
+        var me = this;
+        var headerItem = monitoring.ordereresep.Sgkit.hasSgkit() ? {
+            xtype: "sgherobar",
+            judul: "Monitoring Order E-Resep",
+            sub: "Pantau order belum diterima, belum final, dan belum diserahkan (telaah akhir) serta aksi final/batal massal",
+            ikon: "file",
             items: [
+                { xtype: "sgchipstatus", teks: "Zero Core Plugin", jenis: "info", ikon: "checkc" },
+                { xtype: "sgaksi", teks: "Muat Ulang", varian: "glass", ikon: "refresh", handler: function() {
+                    me.getController().onManualRefresh();
+                }}
+            ]
+        } : {
+            xtype: "component",
+            html: '<div class="moe-hero">' +
+                  '  <div class="moe-hero__left">' +
+                  '    <div class="moe-hero__icon">' + monitoring.ordereresep.Sgkit.ikon("file") + '</div>' +
+                  '    <div>' +
+                  '      <div class="moe-hero__title">Monitoring Order E-Resep</div>' +
+                  '      <div class="moe-hero__sub">Pantau order belum diterima, belum final, dan belum diserahkan (telaah akhir)</div>' +
+                  '    </div>' +
+                  '  </div>' +
+                  '</div>'
+        };
+
+        me.items = [
+            headerItem,
+            {
+                xtype: "panel",
+                bodyPadding: 8,
+                margin: "6 6 6 6",
+                layout: {
+                    type: "vbox",
+                    align: "stretch"
+                },
+                items: [
                 {
                     xtype: "container",
                     layout: {
@@ -705,7 +784,8 @@ Ext.define("monitoring.ordereresep.Workspace", {
             ]
         },
         {
-            region: "center",
+            flex: 1,
+            margin: "0 6 6 6",
             xtype: "monitoring-ordereresep-grid",
             reference: "grid",
             tbar: [
@@ -759,7 +839,9 @@ Ext.define("monitoring.ordereresep.Workspace", {
                 }
             ]
         }
-    ],
+    ];
+    me.callParent(arguments);
+    },
     load: function() {
         var me = this,
             refs = me.getReferences(),
