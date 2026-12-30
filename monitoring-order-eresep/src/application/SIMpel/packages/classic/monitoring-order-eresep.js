@@ -21,12 +21,23 @@
             ".moe-hero__title { font-size: 15px; font-weight: 600; line-height: 1.3; }",
             ".moe-hero__sub { font-size: 12px; color: rgba(255,255,255,0.75); }",
             ".moe-svg-i { width: 15px; height: 15px; vertical-align: -2px; display: inline-block; }",
+            ".moe-svg-btn { width: 15px; height: 15px; display: inline-block; flex-shrink: 0; }",
+            ".moe-btn-inner { display: inline-flex; align-items: center; gap: 6px; line-height: 1; }",
             ".moe-workspace { --sg-bg: #f8fafc; --sg-surface: #ffffff; --sg-border: #e2e8f0; --sg-primary: #1d4ed8; --sg-text: #0f172a; --sg-muted: #64748b; background: var(--sg-bg) !important; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }",
             ".moe-workspace .x-panel-header-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 10px 14px !important; }",
             ".moe-workspace .x-toolbar-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 6px 10px !important; }",
-            ".moe-workspace .x-btn-default-toolbar-small { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 4px 10px !important; }",
-            ".moe-workspace .x-btn-default-toolbar-small:hover { background: #e2e8f0 !important; }",
-            ".moe-workspace .x-btn-default-toolbar-small .x-btn-inner { color: var(--sg-text) !important; font-weight: 500 !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small { background: #ffffff !important; border: 1px solid #cbd5e1 !important; border-radius: 9999px !important; padding: 5px 14px !important; box-shadow: 0 1px 2px rgba(15,23,42,0.04) !important; transition: all 0.15s ease !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small:hover { background: #f8fafc !important; border-color: #94a3b8 !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small .x-btn-inner { color: #0f172a !important; font-weight: 600 !important; font-size: 12px !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small.moe-btn-primary { background: #eff6ff !important; border-color: #93c5fd !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small.moe-btn-primary:hover { background: #dbeafe !important; border-color: #60a5fa !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small.moe-btn-primary .x-btn-inner { color: #1d4ed8 !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small.moe-btn-success { background: #f0fdf4 !important; border-color: #86efac !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small.moe-btn-success:hover { background: #dcfce7 !important; border-color: #4ade80 !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small.moe-btn-success .x-btn-inner { color: #15803d !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small.moe-btn-danger { background: #fef2f2 !important; border-color: #fca5a5 !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small.moe-btn-danger:hover { background: #fee2e2 !important; border-color: #f87171 !important; }",
+            ".moe-workspace .x-btn-default-toolbar-small.moe-btn-danger .x-btn-inner { color: #b91c1c !important; }",
             ".moe-workspace .x-column-header { background: #f8fafc !important; border-bottom: 1px solid var(--sg-border) !important; color: #475569 !important; font-weight: 600 !important; font-size: 12px !important; }",
             ".moe-workspace .x-grid-item { background: var(--sg-surface) !important; }",
             ".moe-workspace .x-grid-item-alt { background: #fcfcfd !important; }",
@@ -44,7 +55,15 @@ Ext.define("monitoring.ordereresep.Sgkit", {
         "checkc": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/></g>',
         "refresh": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5"/></g>',
         "warn": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/></g>',
-        "clock": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></g>'
+        "clock": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></g>',
+        "search": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></g>',
+        "undo": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></g>',
+        "download": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></g>',
+        "x": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></g>',
+        "ban": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M5.7 5.7l12.6 12.6"/></g>'
+    },
+    btnHtml: function(ikonNama, teks) {
+        return '<span class="moe-btn-inner">' + this.ikon(ikonNama, "moe-svg-btn") + '<span>' + Ext.String.htmlEncode(teks) + '</span></span>';
     },
     hasSgkit: function() {
         return !!(window.sg && sg.kit && sg.kit.HeroBar && sg.kit.ChipStatus && sg.kit.Aksi);
@@ -747,15 +766,13 @@ Ext.define("monitoring.ordereresep.Workspace", {
                         },
                         {
                             xtype: "button",
-                            text: "Tampilkan",
-                            iconCls: "x-fa fa-search",
-                            ui: "soft-blue",
+                            cls: "moe-btn-primary",
+                            text: monitoring.ordereresep.Sgkit.btnHtml("search", "Tampilkan"),
                             handler: "onFilterChange"
                         },
                         {
                             xtype: "button",
-                            text: "Reset",
-                            iconCls: "x-fa fa-undo",
+                            text: monitoring.ordereresep.Sgkit.btnHtml("undo", "Reset"),
                             handler: "onResetFilter"
                         },
                         {
@@ -791,50 +808,44 @@ Ext.define("monitoring.ordereresep.Workspace", {
             tbar: [
                 {
                     xtype: "button",
-                    text: "Refresh",
-                    iconCls: "x-fa fa-sync",
+                    text: monitoring.ordereresep.Sgkit.btnHtml("refresh", "Refresh"),
                     handler: "onManualRefresh"
                 },
                 "-",
                 {
                     xtype: "button",
                     reference: "btnFinalSelected",
-                    text: "Final Terpilih",
-                    iconCls: "x-fa fa-check",
-                    ui: "soft-green",
+                    cls: "moe-btn-success",
+                    text: monitoring.ordereresep.Sgkit.btnHtml("checkc", "Final Terpilih"),
                     handler: "onFinalSelected"
                 },
                 {
                     xtype: "button",
                     reference: "btnFinalAll",
-                    text: "Final Semua",
-                    iconCls: "x-fa fa-check-double",
-                    ui: "soft-green",
+                    cls: "moe-btn-success",
+                    text: monitoring.ordereresep.Sgkit.btnHtml("checkc", "Final Semua"),
                     handler: "onFinalAll"
                 },
                 "-",
                 {
                     xtype: "button",
                     reference: "btnBatalSelected",
-                    text: "Batal Terpilih",
-                    iconCls: "x-fa fa-times",
-                    ui: "soft-red",
+                    cls: "moe-btn-danger",
+                    text: monitoring.ordereresep.Sgkit.btnHtml("x", "Batal Terpilih"),
                     handler: "onBatalSelected"
                 },
                 {
                     xtype: "button",
                     reference: "btnBatalAll",
-                    text: "Batal Semua",
-                    iconCls: "x-fa fa-ban",
-                    ui: "soft-red",
+                    cls: "moe-btn-danger",
+                    text: monitoring.ordereresep.Sgkit.btnHtml("ban", "Batal Semua"),
                     handler: "onBatalAll"
                 },
                 "->",
                 {
                     xtype: "button",
                     reference: "btnExportCsv",
-                    text: "Export CSV",
-                    iconCls: "x-fa fa-file-excel",
+                    text: monitoring.ordereresep.Sgkit.btnHtml("download", "Export CSV"),
                     handler: "onExportCsv"
                 }
             ]

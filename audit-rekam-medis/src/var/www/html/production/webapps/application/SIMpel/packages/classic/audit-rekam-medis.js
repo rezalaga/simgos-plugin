@@ -24,7 +24,15 @@ Ext.define("auditrekammedis.Sgkit", {
         "warn": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/></g>',
         "clock": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/></g>',
         "shield": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/></g>',
-        "user": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></g>'
+        "user": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></g>',
+        "search": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></g>',
+        "undo": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></g>',
+        "download": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></g>',
+        "sliders": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 6l8 0"/><path d="M16 6l4 0"/><path d="M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 12l2 0"/><path d="M10 12l10 0"/><path d="M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M4 18l11 0"/><path d="M19 18l1 0"/></g>',
+        "edit": '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/><path d="M16 5l3 3"/></g>'
+    },
+    btnHtml: function(ikonNama, teks) {
+        return '<span class="arm-btn-inner">' + this.ikon(ikonNama, "arm-svg-btn") + '<span>' + Ext.String.htmlEncode(teks) + '</span></span>';
     },
     hasSgkit: function() {
         return !!(window.sg && sg.kit && sg.kit.HeroBar && sg.kit.ChipStatus && sg.kit.Aksi);
@@ -782,10 +790,10 @@ onSelectPatient: function(record) {
                 '  </div>' +
                 '  <div class="audit-status-btns">' +
                 '    <button type="button" class="btn-act-quick" onclick="Ext.ComponentQuery.query(\'auditrekammedis-workspace\')[0].getController().onQuickCompleteCurrent()" title="Tandai Selesai & Lengkap Sekaligus">' +
-                '      <i class="x-fa fa-check-circle"></i> Tandai Selesai & Lengkap' +
+                '      ' + auditrekammedis.Sgkit.ikon("checkc", "arm-svg-btn") + '<span>Tandai Selesai &amp; Lengkap</span>' +
                 '    </button>' +
                 '    <button type="button" class="btn-act-update" onclick="Ext.ComponentQuery.query(\'auditrekammedis-workspace\')[0].getController().onOpenStatusDialogCurrent()" title="Buka dialog pemilihan status">' +
-                '      <i class="x-fa fa-sliders"></i> Ubah Status' +
+                '      ' + auditrekammedis.Sgkit.ikon("sliders", "arm-svg-btn") + '<span>Ubah Status</span>' +
                 '    </button>' +
                 '  </div>' +
                 '</div>';
@@ -828,7 +836,7 @@ onSelectPatient: function(record) {
             var pillCls = v.status === 1 ? "doc-pill-ok" : (v.status === 2 ? "doc-pill-warn" : "doc-pill-empty");
             var pillText = v.status === 1 ? '<i class="x-fa fa-check"></i> Lengkap' : (v.status === 2 ? '<i class="x-fa fa-exclamation"></i> Perlu Ditinjau' : '<i class="x-fa fa-times"></i> Belum Ada');
             var btnCls = v.status === 1 ? "" : (v.status === 2 ? "btn-doc-edit-warn" : "btn-doc-edit-empty");
-            var btnText = v.status === 1 ? '<i class="x-fa fa-folder-open-o"></i> Buka Dokumen' : (v.status === 2 ? '<i class="x-fa fa-pencil-square-o"></i> Koreksi Form' : '<i class="x-fa fa-plus-circle"></i> Lengkapi Form');
+            var btnText = v.status === 1 ? (auditrekammedis.Sgkit.ikon("file", "arm-svg-btn") + '<span>Buka Dokumen</span>') : (v.status === 2 ? (auditrekammedis.Sgkit.ikon("edit", "arm-svg-btn") + '<span>Koreksi Form</span>') : (auditrekammedis.Sgkit.ikon("edit", "arm-svg-btn") + '<span>Lengkapi Form</span>'));
 
             html += '<div class="audit-doc-row">' +
                     '  <div class="doc-row-left">' +
@@ -963,10 +971,10 @@ Ext.define("auditrekammedis.Workspace", {
             '.val-proses { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }' +
             '.val-belum { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }' +
             '.audit-status-btns { display: flex; align-items: center; gap: 8px; }' +
-            '.btn-act-quick { background: #16a34a; color: #ffffff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s; }' +
-            '.btn-act-quick:hover { background: #15803d; }' +
-            '.btn-act-update { background: #0284c7; color: #ffffff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s; }' +
-            '.btn-act-update:hover { background: #0369a1; }' +
+            '.btn-act-quick { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; padding: 6px 14px; border-radius: 9999px; font-weight: 600; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }' +
+            '.btn-act-quick:hover { background: #dcfce7; border-color: #4ade80; }' +
+            '.btn-act-update { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 6px 14px; border-radius: 9999px; font-weight: 600; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }' +
+            '.btn-act-update:hover { background: #dbeafe; border-color: #60a5fa; }' +
 
             // Anomaly Alert Box
             '.audit-anomali-alert { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }' +
@@ -993,12 +1001,12 @@ Ext.define("auditrekammedis.Workspace", {
             '.doc-pill-ok { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }' +
             '.doc-pill-warn { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }' +
             '.doc-pill-empty { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }' +
-            '.btn-doc-edit { border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }' +
-            '.btn-doc-edit:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }' +
-            '.btn-doc-edit-warn { border-color: #fde68a; background: #fffbeb; color: #b45309; }' +
-            '.btn-doc-edit-warn:hover { background: #d97706; color: #ffffff; border-color: #d97706; }' +
+            '.btn-doc-edit { border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; padding: 6px 14px; border-radius: 9999px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }' +
+            '.btn-doc-edit:hover { background: #f8fafc; border-color: #94a3b8; }' +
+            '.btn-doc-edit-warn { border-color: #fcd34d; background: #fffbeb; color: #b45309; }' +
+            '.btn-doc-edit-warn:hover { background: #fef3c7; border-color: #f59e0b; }' +
             '.btn-doc-edit-empty { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }' +
-            '.btn-doc-edit-empty:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; }' +
+            '.btn-doc-edit-empty:hover { background: #fee2e2; border-color: #f87171; }' +
 
             // Empty state
             '.audit-empty-view { text-align: center; padding: 60px 20px; color: #94a3b8; }' +
@@ -1013,6 +1021,8 @@ Ext.define("auditrekammedis.Workspace", {
             '.arm-hero__title { font-size: 15px; font-weight: 600; line-height: 1.3; }' +
             '.arm-hero__sub { font-size: 12px; color: rgba(255,255,255,0.75); }' +
             '.arm-svg-i { width: 14px; height: 14px; vertical-align: -2px; display: inline-block; }' +
+            '.arm-svg-btn { width: 15px; height: 15px; display: inline-block; flex-shrink: 0; }' +
+            '.arm-btn-inner { display: inline-flex; align-items: center; gap: 6px; line-height: 1; }' +
             '.arm-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; line-height: 1.4; }' +
             '.arm-badge--ok { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }' +
             '.arm-badge--warn { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }' +
@@ -1023,9 +1033,15 @@ Ext.define("auditrekammedis.Workspace", {
             '.arm-workspace .x-panel-header-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 10px 14px !important; }' +
             '.arm-workspace .x-panel-header-title-default { color: var(--sg-text) !important; font-weight: 600 !important; font-size: 13.5px !important; }' +
             '.arm-workspace .x-toolbar-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 6px 10px !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small { background: #f1f5f9 !important; border: 1px solid #cbd5e1 !important; border-radius: 6px !important; padding: 4px 10px !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small:hover { background: #e2e8f0 !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small .x-btn-inner { color: var(--sg-text) !important; font-weight: 500 !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small { background: #ffffff !important; border: 1px solid #cbd5e1 !important; border-radius: 9999px !important; padding: 5px 14px !important; box-shadow: 0 1px 2px rgba(15,23,42,0.04) !important; transition: all 0.15s ease !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small:hover { background: #f8fafc !important; border-color: #94a3b8 !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small .x-btn-inner { color: #0f172a !important; font-weight: 600 !important; font-size: 12px !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-primary { background: #eff6ff !important; border-color: #93c5fd !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-primary:hover { background: #dbeafe !important; border-color: #60a5fa !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-primary .x-btn-inner { color: #1d4ed8 !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-success { background: #f0fdf4 !important; border-color: #86efac !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-success:hover { background: #dcfce7 !important; border-color: #4ade80 !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-success .x-btn-inner { color: #15803d !important; }' +
             '.arm-workspace .x-column-header { background: #f8fafc !important; border-bottom: 1px solid var(--sg-border) !important; color: #475569 !important; font-weight: 600 !important; font-size: 12px !important; }' +
             '.arm-workspace .x-grid-item { background: var(--sg-surface) !important; }' +
             '.arm-workspace .x-grid-item-alt { background: #fcfcfd !important; }' +
@@ -1135,15 +1151,16 @@ Ext.define("auditrekammedis.Workspace", {
                     // Toolbar Filter Modern
                     {
                         xtype: "toolbar",
+                        enableOverflow: true,
                         style: "background: #ffffff; border-top: 1px solid #e3e9f0; padding: 8px 14px;",
                         items: [
-                            { xtype: "datefield", name: "tgl_awal", fieldLabel: "Dari", labelWidth: 30, width: 155, format: "Y-m-d", value: new Date() },
-                            { xtype: "datefield", name: "tgl_akhir", fieldLabel: "s/d", labelWidth: 24, width: 145, format: "Y-m-d", value: new Date() },
+                            { xtype: "datefield", name: "tgl_awal", fieldLabel: "Dari", labelWidth: 28, width: 140, format: "Y-m-d", value: new Date() },
+                            { xtype: "datefield", name: "tgl_akhir", fieldLabel: "s/d", labelWidth: 22, width: 135, format: "Y-m-d", value: new Date() },
                             {
                                 xtype: "combobox",
                                 name: "jenis_kunjungan",
                                 emptyText: "[Jenis Pelayanan]",
-                                width: 195,
+                                width: 185,
                                 store: [
                                     ["ALL", "Semua Pelayanan"],
                                     ["1", "Rawat Jalan"],
@@ -1258,7 +1275,7 @@ Ext.define("auditrekammedis.Workspace", {
                                 xtype: "dokter-combo",
                                 name: "dpjp",
                                 emptyText: "[Pilih DPJP]",
-                                width: 200,
+                                width: 175,
                                 params: { STATUS: 1 },
                                 firstLoad: true,
                                 triggers: {
@@ -1288,7 +1305,7 @@ Ext.define("auditrekammedis.Workspace", {
                                 xtype: "combobox",
                                 name: "status_filter",
                                 emptyText: "[Status Audit]",
-                                width: 145,
+                                width: 135,
                                 store: [
                                     ["ALL", "Semua Status"],
                                     ["BELUM_LENGKAP", "Belum Lengkap (<100%)"],
@@ -1305,7 +1322,7 @@ Ext.define("auditrekammedis.Workspace", {
                                 xtype: "textfield",
                                 name: "query_search",
                                 emptyText: "Cari NORM / Nama / Nopen...",
-                                width: 190,
+                                width: 165,
                                 enableKeyEvents: true,
                                 listeners: {
                                     specialkey: function(field, e) {
@@ -1317,23 +1334,20 @@ Ext.define("auditrekammedis.Workspace", {
                             },
                             {
                                 xtype: "button",
-                                text: "Filter",
-                                iconCls: "x-fa fa-filter",
-                                ui: "soft-blue",
+                                cls: "arm-btn-primary",
+                                text: auditrekammedis.Sgkit.btnHtml("search", "Tampilkan"),
                                 handler: "onSearch"
                             },
                             {
                                 xtype: "button",
-                                text: "Reset",
-                                iconCls: "x-fa fa-refresh",
+                                text: auditrekammedis.Sgkit.btnHtml("undo", "Reset"),
                                 handler: "onReset"
                             },
                             "->",
                             {
                                 xtype: "button",
-                                text: "Export CSV",
-                                iconCls: "x-fa fa-file-excel-o",
-                                ui: "soft-green",
+                                cls: "arm-btn-success",
+                                text: auditrekammedis.Sgkit.btnHtml("download", "Export CSV"),
                                 handler: "onExportExcel"
                             }
                         ]

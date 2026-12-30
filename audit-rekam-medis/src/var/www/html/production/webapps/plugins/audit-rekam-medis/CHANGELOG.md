@@ -1,5 +1,10 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123004] - 2026-12-30
+### Changed
+- Desain ulang seluruh tombol toolbar (`Tampilkan`, `Reset`, `Export CSV`) serta tombol aksi detail (`Tandai Selesai & Lengkap`, `Ubah Status`, `Buka Dokumen`, `Koreksi Form`, `Lengkapi Form`) menjadi gaya pill membulat (`border-radius: 9999px`) dengan warna lembut dan ikon SVG `sgikon` sesuai tampilan SIMGoS baru.
+- Penyesuaian lebar filter toolbar dan aktivasi `enableOverflow: true` agar tombol `Export CSV` tidak terpotong di sisi kanan.
+
 ## [1.0.0-26123003] - 2026-12-30
 ### Added
 - Menambahkan checklist `PENILAIAN` ("Penilaian") pada Audit Rekam Medis mengikuti pola `ANAMNESIS` (`JENIS_KUNJUNGAN = ALL`, bobot 10, target Fast-Lane `rekammedis-penilaian-workspace`).
