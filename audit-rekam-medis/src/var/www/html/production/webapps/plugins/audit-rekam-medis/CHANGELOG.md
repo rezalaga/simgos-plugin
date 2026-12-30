@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123011] - 2026-12-30
+### Fixed
+- Memperbaiki warna baris terpilih pada grid Daftar Pasien Audit dengan latar biru lembut (`#dbeafe`) beserta garis aksen kiri biru (`#2563eb`) agar kontras dan tidak tertimpa aturan `.arm-workspace .x-grid-item`.
+
 ## [1.0.0-26123010] - 2026-12-30
 ### Changed
 - Menggabungkan Kartu Ringkasan Pasien dan Strip Status Verifikasi menjadi 1 blok ringkas pada panel detail kanan (`audit-detail-compact-card`) serta meringkas kotak anomali agar hemat ruang vertikal.

@@ -1078,7 +1078,9 @@ Ext.define("auditrekammedis.Workspace", {
             '.arm-workspace .x-column-header { background: #f8fafc !important; border-bottom: 1px solid var(--sg-border) !important; color: #475569 !important; font-weight: 600 !important; font-size: 12px !important; }' +
             '.arm-workspace .x-grid-item { background: var(--sg-surface) !important; }' +
             '.arm-workspace .x-grid-item-alt { background: #fcfcfd !important; }' +
-            '.arm-workspace .x-grid-item-over { background: #f1f5f9 !important; }',
+            '.arm-workspace .x-grid-item-over, .arm-workspace .x-grid-item-over .x-grid-cell { background: #f1f5f9 !important; }' +
+            '.arm-workspace .audit-master-grid .x-grid-item-selected, .arm-workspace .audit-master-grid .x-grid-item-selected .x-grid-cell { background: #dbeafe !important; background-color: #dbeafe !important; }' +
+            '.arm-workspace .audit-master-grid .x-grid-item-selected .x-grid-cell-first { box-shadow: inset 4px 0 0 #2563eb !important; }',
             'audit-rme-custom-style'
         );
 
