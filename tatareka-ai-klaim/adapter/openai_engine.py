@@ -1,5 +1,6 @@
 """Engine integrasi OpenAI-compatible Chat Completions (mis. api.mwapi.dev / gateway perusahaan)."""
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -63,17 +64,19 @@ class OpenAIReviewSession:
         if not self.oset["api_key"]:
             raise RuntimeError("OPENAI_API_KEY belum diisi")
         url = f"{self.oset['base_url']}/chat/completions"
-        payload = {
+        payload: Dict[str, Any] = {
             "model": self.oset["model"],
             "messages": self.messages,
             "tools": common.openai_tools(bool(self.caps.get("test_grouping"))),
             "tool_choice": "auto",
-            "temperature": 0.1,
             "max_tokens": 8192,
         }
-        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        raw_temp = (os.environ.get("OPENAI_TEMPERATURE") or "").strip()
+        if raw_temp:
+            payload["temperature"] = float(raw_temp)
         last_err = None
         for attempt in range(3):
+            data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             req = urllib.request.Request(
                 url, data=data, method="POST",
                 headers={
@@ -90,6 +93,9 @@ class OpenAIReviewSession:
             except urllib.error.HTTPError as e:
                 detail = e.read().decode(errors="replace")[:500]
                 last_err = f"OpenAI-compat HTTP {e.code}: {detail}"
+                if e.code == 400 and "temperature" in payload and "temperature" in detail.lower() and attempt < 2:
+                    payload.pop("temperature", None)
+                    continue
                 if e.code in (429, 500, 502, 503, 504) and attempt < 2:
                     time.sleep(3 * (attempt + 1))
                     continue

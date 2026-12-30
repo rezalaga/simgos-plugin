@@ -1,5 +1,10 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123001] - 2026-12-30
+### Added
+- Menambahkan 2 opsi filter baru pada dropdown Jenis Pelayanan: `IGD (Rawat Jalan)` (`2_RAJAL`) dan `IGD (Lanjut Rawat Inap)` (`2_RANAP`), serta memperjelas label `Gawat Darurat (IGD - Semua)` (`2`).
+- Deteksi `IGD (Lanjut Rawat Inap)` di backend menggunakan kombinasi `layanan.pasien_pulang.CARA = 8`, pendaftaran lanjutan ke rawat inap (`pendaftaran.tujuan_pasien.PENDAFTARAN_MASUK_NOMOR`), dan mutasi rawat inap. Pasien IGD yang belum dipulangkan otomatis masuk ke `IGD (Rawat Jalan)`.
+
 ## [1.0.0-26111822] - 2026-12-10
 ### Added
 - Penerapan dual-mode `sgkit` (`HeroBar`, `Aksi`) dan `sgikon` SVG (`auditrekammedis.Sgkit`) seperti pada plugin `tarif-korporat` dan `monitoring-order-eresep`, tanpa `sgchipstatus` badge pada header hero.

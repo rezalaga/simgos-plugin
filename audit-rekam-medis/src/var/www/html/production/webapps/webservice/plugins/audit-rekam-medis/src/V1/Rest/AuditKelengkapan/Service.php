@@ -74,7 +74,19 @@ class Service extends DBService
 
         $whereClauses = ["k.STATUS != 0", "k.MASUK >= '$tglAwal'", "k.MASUK <= '$tglAkhir'"];
 
-        if ($jenisKunjungan !== 'ALL' && $jenisKunjungan !== '') {
+        $igdLanjutRanapExpr = "(
+            EXISTS (SELECT 1 FROM `layanan`.`pasien_pulang` pp WHERE pp.KUNJUNGAN = k.NOMOR AND pp.STATUS != 0 AND pp.CARA = 8)
+            OR EXISTS (SELECT 1 FROM `pendaftaran`.`tujuan_pasien` tp2 JOIN `master`.`ruangan` r2 ON r2.ID = tp2.RUANGAN WHERE tp2.PENDAFTARAN_MASUK_NOMOR = k.NOPEN AND tp2.STATUS != 0 AND r2.JENIS_KUNJUNGAN = 3)
+            OR EXISTS (SELECT 1 FROM `pendaftaran`.`mutasi` m2 JOIN `master`.`ruangan` r3 ON r3.ID = m2.TUJUAN WHERE m2.KUNJUNGAN = k.NOMOR AND m2.STATUS != 0 AND r3.JENIS_KUNJUNGAN = 3)
+        )";
+
+        if ($jenisKunjungan === '2_RAJAL') {
+            $whereClauses[] = "r.JENIS_KUNJUNGAN = 2";
+            $whereClauses[] = "NOT $igdLanjutRanapExpr";
+        } elseif ($jenisKunjungan === '2_RANAP') {
+            $whereClauses[] = "r.JENIS_KUNJUNGAN = 2";
+            $whereClauses[] = $igdLanjutRanapExpr;
+        } elseif ($jenisKunjungan !== 'ALL' && $jenisKunjungan !== '') {
             $jkVal = (int) $jenisKunjungan;
             $whereClauses[] = "r.JENIS_KUNJUNGAN = $jkVal";
         } else {

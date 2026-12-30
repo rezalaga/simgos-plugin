@@ -1142,11 +1142,13 @@ Ext.define("auditrekammedis.Workspace", {
                                 xtype: "combobox",
                                 name: "jenis_kunjungan",
                                 emptyText: "[Jenis Pelayanan]",
-                                width: 155,
+                                width: 195,
                                 store: [
                                     ["ALL", "Semua Pelayanan"],
                                     ["1", "Rawat Jalan"],
-                                    ["2", "Gawat Darurat (IGD)"],
+                                    ["2", "Gawat Darurat (IGD - Semua)"],
+                                    ["2_RAJAL", "IGD (Rawat Jalan)"],
+                                    ["2_RANAP", "IGD (Lanjut Rawat Inap)"],
                                     ["3", "Rawat Inap"],
                                     ["7", "Hemodialisa (HD)"]
                                 ],
@@ -1172,7 +1174,7 @@ Ext.define("auditrekammedis.Workspace", {
                                                 if (fPoli.getTriggers && fPoli.getTriggers().clear) fPoli.getTriggers().clear.hide();
                                                 fPoli.hide();
                                             }
-                                        } else if (val === "2" || val === "7") {
+                                        } else if (val === "2" || val === "2_RAJAL" || val === "2_RANAP" || val === "7") {
                                             if (fPoli) {
                                                 fPoli.clearValue();
                                                 if (fPoli.getTriggers && fPoli.getTriggers().clear) fPoli.getTriggers().clear.hide();
