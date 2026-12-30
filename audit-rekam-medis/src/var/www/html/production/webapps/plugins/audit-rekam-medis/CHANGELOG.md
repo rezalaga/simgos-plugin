@@ -1,5 +1,10 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123006] - 2026-12-30
+### Fixed
+- Memperbaiki double border pada input form dengan memindahkan border membulat (`border-radius: 10px`) ke `.x-form-trigger-wrap-default` dan menghilangkan border dalam `.x-form-text-wrap-default` agar persis seperti SIMGoS tema baru.
+- Menyeragamkan tombol pill putih bersih dengan teks gelap dan ikon SVG `sgikon` berwarna aksen, serta merapikan lebar toolbar agar seluruh filter muat dalam 1 baris tanpa overflow.
+
 ## [1.0.0-26123005] - 2026-12-30
 ### Fixed
 - Penyeragaman gaya input form (`datefield`, `combobox`, `textfield`) pada toolbar dengan sudut membulat (`border-radius: 8px`), tinggi `34px`, dan focus ring biru sesuai model SIMGoS baru.

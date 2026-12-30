@@ -1033,21 +1033,19 @@ Ext.define("auditrekammedis.Workspace", {
             '.arm-workspace .x-panel-header-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 10px 14px !important; }' +
             '.arm-workspace .x-panel-header-title-default { color: var(--sg-text) !important; font-weight: 600 !important; font-size: 13.5px !important; }' +
             '.arm-workspace .x-toolbar-default { background: var(--sg-surface) !important; border-bottom: 1px solid var(--sg-border) !important; padding: 8px 12px !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small { height: 34px !important; background: #ffffff !important; border: 1px solid #cbd5e1 !important; border-radius: 9999px !important; padding: 0 14px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-shadow: 0 1px 2px rgba(15,23,42,0.04) !important; transition: all 0.15s ease !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small { height: 36px !important; background: #ffffff !important; border: 1px solid #cbd5e1 !important; border-radius: 9999px !important; padding: 0 16px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-shadow: 0 1px 2px rgba(15,23,42,0.03) !important; transition: all 0.15s ease !important; }' +
             '.arm-workspace .x-btn-default-toolbar-small:hover { background: #f8fafc !important; border-color: #94a3b8 !important; }' +
             '.arm-workspace .x-btn-default-toolbar-small .x-btn-wrap, .arm-workspace .x-btn-default-toolbar-small .x-btn-button { display: inline-flex !important; align-items: center !important; justify-content: center !important; height: auto !important; width: auto !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small .x-btn-inner, .arm-workspace .x-btn-default-toolbar-small .x-btn-inner-default-toolbar-small { max-width: 100% !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; color: #0f172a !important; font-weight: 600 !important; font-size: 12px !important; line-height: 1 !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-primary { background: #eff6ff !important; border-color: #93c5fd !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-primary:hover { background: #dbeafe !important; border-color: #60a5fa !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-primary .x-btn-inner { color: #1d4ed8 !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-success { background: #f0fdf4 !important; border-color: #86efac !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-success:hover { background: #dcfce7 !important; border-color: #4ade80 !important; }' +
-            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-success .x-btn-inner { color: #15803d !important; }' +
-            '.arm-workspace .x-form-text-wrap-default { border-radius: 8px !important; border: 1px solid #cbd5e1 !important; background: #ffffff !important; height: 34px !important; overflow: hidden !important; transition: border-color 0.15s ease, box-shadow 0.15s ease !important; }' +
-            '.arm-workspace .x-form-text-wrap-focus { border-color: #2563eb !important; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important; }' +
-            '.arm-workspace .x-form-text-default { height: 32px !important; padding: 4px 10px !important; font-size: 12.5px !important; color: #0f172a !important; background: transparent !important; }' +
-            '.arm-workspace .x-form-trigger-default { height: 32px !important; line-height: 32px !important; background: transparent !important; color: #64748b !important; }' +
-            '.arm-workspace .x-form-item-label-default { color: #334155 !important; font-weight: 500 !important; font-size: 12.5px !important; padding-top: 8px !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small .x-btn-inner, .arm-workspace .x-btn-default-toolbar-small .x-btn-inner-default-toolbar-small { max-width: 100% !important; padding: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; color: #0f172a !important; font-weight: 600 !important; font-size: 12.5px !important; line-height: 1 !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-primary .arm-svg-btn { color: #0284c7 !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small.arm-btn-success .arm-svg-btn { color: #16a34a !important; }' +
+            '.arm-workspace .x-btn-default-toolbar-small .arm-svg-btn { color: #475569; }' +
+            '.arm-workspace .x-form-trigger-wrap-default { border-radius: 10px !important; border: 1px solid #cbd5e1 !important; background: #ffffff !important; height: 36px !important; overflow: hidden !important; transition: border-color 0.15s ease, box-shadow 0.15s ease !important; }' +
+            '.arm-workspace .x-form-trigger-wrap-focus { border-color: #0284c7 !important; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12) !important; }' +
+            '.arm-workspace .x-form-text-wrap-default { border: none !important; background: transparent !important; height: 34px !important; border-radius: 0 !important; box-shadow: none !important; }' +
+            '.arm-workspace .x-form-text-default { height: 34px !important; padding: 6px 10px !important; font-size: 12.5px !important; color: #0f172a !important; background: transparent !important; }' +
+            '.arm-workspace .x-form-trigger-default { height: 34px !important; line-height: 34px !important; background: transparent !important; border: none !important; color: #475569 !important; width: 28px !important; }' +
+            '.arm-workspace .x-form-item-label-default { color: #334155 !important; font-weight: 500 !important; font-size: 12.5px !important; padding-top: 9px !important; }' +
             '.arm-workspace .x-column-header { background: #f8fafc !important; border-bottom: 1px solid var(--sg-border) !important; color: #475569 !important; font-weight: 600 !important; font-size: 12px !important; }' +
             '.arm-workspace .x-grid-item { background: var(--sg-surface) !important; }' +
             '.arm-workspace .x-grid-item-alt { background: #fcfcfd !important; }' +
@@ -1157,16 +1155,15 @@ Ext.define("auditrekammedis.Workspace", {
                     // Toolbar Filter Modern
                     {
                         xtype: "toolbar",
-                        enableOverflow: true,
                         style: "background: #ffffff; border-top: 1px solid #e3e9f0; padding: 8px 14px;",
                         items: [
-                            { xtype: "datefield", name: "tgl_awal", fieldLabel: "Dari", labelWidth: 28, width: 140, format: "Y-m-d", value: new Date() },
-                            { xtype: "datefield", name: "tgl_akhir", fieldLabel: "s/d", labelWidth: 22, width: 135, format: "Y-m-d", value: new Date() },
+                            { xtype: "datefield", name: "tgl_awal", fieldLabel: "Dari", labelWidth: 28, width: 145, format: "Y-m-d", value: new Date() },
+                            { xtype: "datefield", name: "tgl_akhir", fieldLabel: "s/d", labelWidth: 22, width: 140, format: "Y-m-d", value: new Date() },
                             {
                                 xtype: "combobox",
                                 name: "jenis_kunjungan",
                                 emptyText: "[Jenis Pelayanan]",
-                                width: 185,
+                                width: 170,
                                 store: [
                                     ["ALL", "Semua Pelayanan"],
                                     ["1", "Rawat Jalan"],
@@ -1281,7 +1278,7 @@ Ext.define("auditrekammedis.Workspace", {
                                 xtype: "dokter-combo",
                                 name: "dpjp",
                                 emptyText: "[Pilih DPJP]",
-                                width: 175,
+                                width: 145,
                                 params: { STATUS: 1 },
                                 firstLoad: true,
                                 triggers: {
@@ -1311,7 +1308,7 @@ Ext.define("auditrekammedis.Workspace", {
                                 xtype: "combobox",
                                 name: "status_filter",
                                 emptyText: "[Status Audit]",
-                                width: 135,
+                                width: 125,
                                 store: [
                                     ["ALL", "Semua Status"],
                                     ["BELUM_LENGKAP", "Belum Lengkap (<100%)"],
@@ -1327,8 +1324,8 @@ Ext.define("auditrekammedis.Workspace", {
                             {
                                 xtype: "textfield",
                                 name: "query_search",
-                                emptyText: "Cari NORM / Nama / Nopen...",
-                                width: 165,
+                                emptyText: "Cari NORM / Nama...",
+                                width: 140,
                                 enableKeyEvents: true,
                                 listeners: {
                                     specialkey: function(field, e) {
