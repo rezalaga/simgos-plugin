@@ -1,5 +1,10 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123003] - 2026-12-30
+### Added
+- Menambahkan checklist `PENILAIAN` ("Penilaian") pada Audit Rekam Medis mengikuti pola `ANAMNESIS` (`JENIS_KUNJUNGAN = ALL`, bobot 10, target Fast-Lane `rekammedis-penilaian-workspace`).
+- Pengecekan `C_PENILAIAN` di `Service.php` membaca keberadaan data aktif (`STATUS != 0`) pada seluruh tabel `medicalrecord.penilaian_*` berdasarkan `KUNJUNGAN`.
+
 ## [1.0.0-26123002] - 2026-12-30
 ### Fixed
 - Mengganti sumber pengecekan dokumen Triase (`C_TRIAGE`) di `Service.php` (`loadAuditData` dan `getDetail`) dari `medicalrecord.triage_ats` (`STATUS = 1`) menjadi `medicalrecord.triage` (`STATUS != 0`) sesuai tabel aktif SIMGoS2.

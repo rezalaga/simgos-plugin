@@ -40,6 +40,7 @@ class Service extends DBService
             'DIAGNOSA' => ['ID' => 'DIAGNOSA', 'NAMA' => 'Diagnosa ICD-10', 'BOBOT' => 15, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'diagnosa-workspace'],
             'ANAMNESIS' => ['ID' => 'ANAMNESIS', 'NAMA' => 'Anamnesis', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'rekammedis-anamnesis-workspace'],
             'TTV' => ['ID' => 'TTV', 'NAMA' => 'Tanda Vital', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'rekammedis-pemerikasaan-umum-tandavital-workspace'],
+            'PENILAIAN' => ['ID' => 'PENILAIAN', 'NAMA' => 'Penilaian', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'rekammedis-penilaian-workspace'],
             'CPPT' => ['ID' => 'CPPT', 'NAMA' => 'CPPT DPJP', 'BOBOT' => 15, 'JENIS_KUNJUNGAN' => '3', 'TARGET_XTYPE' => 'rekammedis-cppt-workspace'],
             'TRIAGE' => ['ID' => 'TRIAGE', 'NAMA' => 'Triase', 'BOBOT' => 15, 'JENIS_KUNJUNGAN' => '2', 'TARGET_XTYPE' => 'rekammedis-triage-workspace'],
             'OPERASI' => ['ID' => 'OPERASI', 'NAMA' => 'Laporan Operasi', 'BOBOT' => 15, 'JENIS_KUNJUNGAN' => 'ALL', 'TRIGGER_CONDITION' => 'HAS_SURGERY', 'TARGET_XTYPE' => 'laporan-operasi-workspace'],
@@ -158,6 +159,22 @@ class Service extends DBService
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1 AND diag.KODE != '-' AND diag.KODE != '') AS C_DIAGNOSA_ICD,
                 (SELECT COUNT(*) FROM `medicalrecord`.`anamnesis` anam WHERE anam.KUNJUNGAN = k.NOMOR AND anam.STATUS = 1) AS C_ANAMNESIS,
                 (SELECT COUNT(*) FROM `medicalrecord`.`tanda_vital` ttv WHERE ttv.KUNJUNGAN = k.NOMOR AND ttv.STATUS = 1) AS C_TTV,
+                (CASE WHEN
+                    EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_fisik` pf WHERE pf.KUNJUNGAN = k.NOMOR AND pf.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_nyeri` pn WHERE pn.KUNJUNGAN = k.NOMOR AND pn.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_skala_morse` psm WHERE psm.KUNJUNGAN = k.NOMOR AND psm.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_skala_humpty_dumpty` pshd WHERE pshd.KUNJUNGAN = k.NOMOR AND pshd.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_getup_and_go` pgug WHERE pgug.KUNJUNGAN = k.NOMOR AND pgug.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_epfra` pep WHERE pep.KUNJUNGAN = k.NOMOR AND pep.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_dekubitus` pdek WHERE pdek.KUNJUNGAN = k.NOMOR AND pdek.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_barthel_index` pbi WHERE pbi.KUNJUNGAN = k.NOMOR AND pbi.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_barthel_index_modifikasi` pbim WHERE pbim.KUNJUNGAN = k.NOMOR AND pbim.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_ballance_cairan` pbc WHERE pbc.KUNJUNGAN = k.NOMOR AND pbc.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_skala_munro` psmu WHERE psmu.KUNJUNGAN = k.NOMOR AND psmu.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_grace_risk_skor` pgrs WHERE pgrs.KUNJUNGAN = k.NOMOR AND pgrs.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_killip_class` pkc WHERE pkc.KUNJUNGAN = k.NOMOR AND pkc.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_tumor` ptum WHERE ptum.KUNJUNGAN = k.NOMOR AND ptum.STATUS != 0)
+                THEN 1 ELSE 0 END) AS C_PENILAIAN,
                 (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1) AS C_CPPT,
                 (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1 AND (cppt.TENAGA_MEDIS = COALESCE(NULLIF(k.DPJP, 0), tp.DOKTER) OR cppt.VERIFIKASI = 1)) AS C_CPPT_DPJP,
                 (SELECT COUNT(*) FROM `medicalrecord`.`triage` tri WHERE (tri.KUNJUNGAN = k.NOMOR OR tri.NOPEN = k.NOPEN) AND tri.STATUS != 0) AS C_TRIAGE,
@@ -305,6 +322,17 @@ class Service extends DBService
         ];
         $totalBobotWajib += 10;
         if ($ttvTerisi) $totalBobotTerisi += 10;
+
+        // 4b. PENILAIAN (mengikuti pola Anamnesis)
+        $penilaianTerisi = (int) $row['C_PENILAIAN'] > 0;
+        $docsStatus['PENILAIAN'] = [
+            'kode' => 'PENILAIAN',
+            'nama' => 'Penilaian',
+            'status' => $penilaianTerisi ? 1 : 0,
+            'xtype' => 'rekammedis-penilaian-workspace'
+        ];
+        $totalBobotWajib += 10;
+        if ($penilaianTerisi) $totalBobotTerisi += 10;
 
         // 5. CPPT & VERIFIKASI DPJP (Terutama Rawat Inap)
         if ($jk === 3) {
@@ -463,6 +491,22 @@ class Service extends DBService
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1 AND diag.KODE != '-' AND diag.KODE != '') AS C_DIAGNOSA_ICD,
                 (SELECT COUNT(*) FROM `medicalrecord`.`anamnesis` anam WHERE anam.KUNJUNGAN = k.NOMOR AND anam.STATUS = 1) AS C_ANAMNESIS,
                 (SELECT COUNT(*) FROM `medicalrecord`.`tanda_vital` ttv WHERE ttv.KUNJUNGAN = k.NOMOR AND ttv.STATUS = 1) AS C_TTV,
+                (CASE WHEN
+                    EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_fisik` pf WHERE pf.KUNJUNGAN = k.NOMOR AND pf.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_nyeri` pn WHERE pn.KUNJUNGAN = k.NOMOR AND pn.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_skala_morse` psm WHERE psm.KUNJUNGAN = k.NOMOR AND psm.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_skala_humpty_dumpty` pshd WHERE pshd.KUNJUNGAN = k.NOMOR AND pshd.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_getup_and_go` pgug WHERE pgug.KUNJUNGAN = k.NOMOR AND pgug.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_epfra` pep WHERE pep.KUNJUNGAN = k.NOMOR AND pep.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_dekubitus` pdek WHERE pdek.KUNJUNGAN = k.NOMOR AND pdek.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_barthel_index` pbi WHERE pbi.KUNJUNGAN = k.NOMOR AND pbi.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_barthel_index_modifikasi` pbim WHERE pbim.KUNJUNGAN = k.NOMOR AND pbim.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_ballance_cairan` pbc WHERE pbc.KUNJUNGAN = k.NOMOR AND pbc.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_skala_munro` psmu WHERE psmu.KUNJUNGAN = k.NOMOR AND psmu.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_grace_risk_skor` pgrs WHERE pgrs.KUNJUNGAN = k.NOMOR AND pgrs.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_killip_class` pkc WHERE pkc.KUNJUNGAN = k.NOMOR AND pkc.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_tumor` ptum WHERE ptum.KUNJUNGAN = k.NOMOR AND ptum.STATUS != 0)
+                THEN 1 ELSE 0 END) AS C_PENILAIAN,
                 (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1) AS C_CPPT,
                 (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1 AND (cppt.TENAGA_MEDIS = COALESCE(NULLIF(k.DPJP, 0), tp.DOKTER) OR cppt.VERIFIKASI = 1)) AS C_CPPT_DPJP,
                 (SELECT COUNT(*) FROM `medicalrecord`.`triage` tri WHERE (tri.KUNJUNGAN = k.NOMOR OR tri.NOPEN = k.NOPEN) AND tri.STATUS != 0) AS C_TRIAGE,

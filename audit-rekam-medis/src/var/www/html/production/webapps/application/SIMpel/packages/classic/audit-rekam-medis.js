@@ -730,6 +730,7 @@ onSelectPatient: function(record) {
             DIAGNOSA: { icon: "fa-stethoscope", desc: "Koding diagnosa primer/sekunder ICD-10 & tindakan medis ICD-9-CM" },
             ANAMNESIS: { icon: "fa-user-md", desc: "Keluhan utama, riwayat penyakit, alergi, dan pengkajian awal klinis" },
             TTV: { icon: "fa-heartbeat", desc: "Pemeriksaan tanda vital: Tekanan darah, nadi, suhu, nafas & SpO2" },
+            PENILAIAN: { icon: "fa-list-alt", desc: "Penilaian klinis: Fisik, nyeri, risiko jatuh, barthel index, dekubitus & balance cairan" },
             CPPT: { icon: "fa-pencil-square-o", desc: "Catatan Perkembangan Pasien Terintegrasi format SOAP DPJP" },
             TRIAGE: { icon: "fa-ambulance", desc: "Skrining & penilaian kegawatdaruratan triase Instalasi Gawat Darurat" },
             OPERASI: { icon: "fa-scissors", desc: "Laporan tindakan pembedahan intra-operatif, operator & anastesi" },
