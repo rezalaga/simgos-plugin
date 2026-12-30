@@ -1075,31 +1075,7 @@ Ext.define("auditrekammedis.Workspace", {
 
         var store = Ext.create("auditrekammedis.audit.Store");
 
-        var headerItem = auditrekammedis.Sgkit.hasSgkit() ? {
-            xtype: "sgherobar",
-            judul: "Audit Kelengkapan & Kualitas Rekam Medis",
-            sub: "Pantau kepatuhan dokumen RME, deteksi anomali klinis, dan fast-lane verifikasi klaim",
-            ikon: "checkc",
-            items: [
-                { xtype: "sgaksi", teks: "Muat Ulang", varian: "glass", ikon: "refresh", handler: function() {
-                    me.getController().onSearch();
-                }}
-            ]
-        } : {
-            xtype: "component",
-            html: '<div class="arm-hero">' +
-                  '  <div class="arm-hero__left">' +
-                  '    <div class="arm-hero__icon">' + auditrekammedis.Sgkit.ikon("checkc") + '</div>' +
-                  '    <div>' +
-                  '      <div class="arm-hero__title">Audit Kelengkapan &amp; Kualitas Rekam Medis</div>' +
-                  '      <div class="arm-hero__sub">Pantau kepatuhan dokumen RME, deteksi anomali klinis, dan fast-lane verifikasi klaim</div>' +
-                  '    </div>' +
-                  '  </div>' +
-                  '</div>'
-        };
-
         me.items = [
-            headerItem,
             {
                 xtype: "container",
                 flex: 1,

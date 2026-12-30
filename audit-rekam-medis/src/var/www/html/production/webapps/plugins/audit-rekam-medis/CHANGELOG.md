@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123009] - 2026-12-30
+### Removed
+- Menghilangkan ribbon hero (`sgherobar` / `.arm-hero`) pada bagian atas workspace Audit Rekam Medis untuk memperluas area kerja vertikal, dengan tetap mempertahankan tema baru `arm-workspace`, tombol pill, input membulat, `sgikon`, dan `sgk-chipst`.
+
 ## [1.0.0-26123008] - 2026-12-30
 ### Fixed
 - Melengkapi struktur `REFERENSI.PENDAFTARAN.REFERENSI.PASIEN` (`NORM`, `NAMA`, `UMUR`, `JENIS_KELAMIN`), `TUJUAN`, dan `JENIS_KUNJUNGAN` pada model `data.model.Kunjungan` di `openFastLaneEdit` untuk mencegah `TypeError: Cannot read properties of undefined (reading 'PASIEN')` saat membuka form Penilaian.
