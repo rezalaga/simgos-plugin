@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123002] - 2026-12-30
+### Fixed
+- Mengganti sumber pengecekan dokumen Triase (`C_TRIAGE`) di `Service.php` (`loadAuditData` dan `getDetail`) dari `medicalrecord.triage_ats` (`STATUS = 1`) menjadi `medicalrecord.triage` (`STATUS != 0`) sesuai tabel aktif SIMGoS2.
+
 ## [1.0.0-26123001] - 2026-12-30
 ### Added
 - Menambahkan 2 opsi filter baru pada dropdown Jenis Pelayanan: `IGD (Rawat Jalan)` (`2_RAJAL`) dan `IGD (Lanjut Rawat Inap)` (`2_RANAP`), serta memperjelas label `Gawat Darurat (IGD - Semua)` (`2`).
