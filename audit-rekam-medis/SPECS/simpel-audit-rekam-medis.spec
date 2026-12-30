@@ -1,6 +1,6 @@
 Name:           simpel-audit-rekam-medis
 Version:        1.0.0
-Release:        26123004
+Release:        26123005
 Summary:        Plugin Audit Kelengkapan dan Kualitas Rekam Medis Elektronik SIMGoS2
 License:        GPL
 Group:          Applications/Productivity

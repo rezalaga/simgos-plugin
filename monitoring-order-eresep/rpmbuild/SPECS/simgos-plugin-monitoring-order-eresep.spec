@@ -1,6 +1,6 @@
 Name:           simgos-plugin-monitoring-order-eresep
 Version:        1.0.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Plugin Monitoring Order E-Resep untuk SIMGoS2 (Menu Monitoring + Hak Akses 900001)
 License:        Proprietary
 BuildArch:      noarch

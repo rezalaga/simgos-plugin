@@ -1,5 +1,10 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123005] - 2026-12-30
+### Fixed
+- Penyeragaman gaya input form (`datefield`, `combobox`, `textfield`) pada toolbar dengan sudut membulat (`border-radius: 8px`), tinggi `34px`, dan focus ring biru sesuai model SIMGoS baru.
+- Perbaikan simetri teks & ikon tombol pill dengan meniadakan pembatasan `max-width: calc(100% - 16px)` bawaan tema Triton dan meratakan container tombol secara flex.
+
 ## [1.0.0-26123004] - 2026-12-30
 ### Changed
 - Desain ulang seluruh tombol toolbar (`Tampilkan`, `Reset`, `Export CSV`) serta tombol aksi detail (`Tandai Selesai & Lengkap`, `Ubah Status`, `Buka Dokumen`, `Koreksi Form`, `Lengkapi Form`) menjadi gaya pill membulat (`border-radius: 9999px`) dengan warna lembut dan ikon SVG `sgikon` sesuai tampilan SIMGoS baru.
