@@ -1,5 +1,10 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123010] - 2026-12-30
+### Changed
+- Menggabungkan Kartu Ringkasan Pasien dan Strip Status Verifikasi menjadi 1 blok ringkas pada panel detail kanan (`audit-detail-compact-card`) serta meringkas kotak anomali agar hemat ruang vertikal.
+- Memisahkan panel detail menjadi header freeze (`#detail-header-fixed`) dan daftar checklist dokumen scrollable (`#detail-scroll-container`) sehingga profil pasien dan tombol aksi verifikasi tetap terlihat saat men-scroll daftar dokumen.
+
 ## [1.0.0-26123009] - 2026-12-30
 ### Removed
 - Menghilangkan ribbon hero (`sgherobar` / `.arm-hero`) pada bagian atas workspace Audit Rekam Medis untuk memperluas area kerja vertikal, dengan tetap mempertahankan tema baru `arm-workspace`, tombol pill, input membulat, `sgikon`, dan `sgk-chipst`.

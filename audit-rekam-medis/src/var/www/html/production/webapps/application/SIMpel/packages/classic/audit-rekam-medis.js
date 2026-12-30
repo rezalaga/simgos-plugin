@@ -675,9 +675,14 @@ onSelectPatient: function(record) {
 
         me.selectedRecord = record;
 
+        var headerCmp = view.down("#detail-header-fixed");
+        if (headerCmp) {
+            headerCmp.update(me.buildDetailHeaderHtml(record));
+            headerCmp.show();
+        }
         var detailContainer = view.down("#detail-scroll-container");
         if (detailContainer) {
-            detailContainer.update(me.buildDetailHtml(record));
+            detailContainer.update(me.buildDetailListHtml(record));
         }
     },
 
@@ -687,6 +692,11 @@ onSelectPatient: function(record) {
 
         me.selectedRecord = null;
 
+        var headerCmp = view.down("#detail-header-fixed");
+        if (headerCmp) {
+            headerCmp.update("");
+            headerCmp.hide();
+        }
         var detailContainer = view.down("#detail-scroll-container");
         if (detailContainer && typeof view.getEmptyDetailHtml === "function") {
             detailContainer.update(view.getEmptyDetailHtml());
@@ -723,9 +733,8 @@ onSelectPatient: function(record) {
         me.openFastLaneEdit(me.selectedRecord, docKode);
     },
 
-    buildDetailHtml: function(rec) {
-        var me = this,
-            norm = rec.get("NORM") || "-",
+    buildDetailHeaderHtml: function(rec) {
+        var norm = rec.get("NORM") || "-",
             nama = Ext.String.htmlEncode(rec.get("NAMA_PASIEN") || "-"),
             jk = (rec.get("JENIS_KELAMIN") == 1 || rec.get("JENIS_KELAMIN") == "L") ? "Laki-laki" : "Perempuan",
             umur = rec.get("UMUR") || 0,
@@ -753,87 +762,68 @@ onSelectPatient: function(record) {
         var bLevel = statusBerkas === 2 ? "ok" : "danger";
         var bIkon = statusBerkas === 2 ? "checkc" : "warn";
 
-        var docMeta = {
-            RESUME: { icon: "fa-file-text-o", desc: "Ringkasan perawatan pulang, diagnosa akhir, komorbiditas & terapi keluar" },
-            DIAGNOSA: { icon: "fa-stethoscope", desc: "Koding diagnosa primer/sekunder ICD-10 & tindakan medis ICD-9-CM" },
-            ANAMNESIS: { icon: "fa-user-md", desc: "Keluhan utama, riwayat penyakit, alergi, dan pengkajian awal klinis" },
-            TTV: { icon: "fa-heartbeat", desc: "Pemeriksaan tanda vital: Tekanan darah, nadi, suhu, nafas & SpO2" },
-            PENILAIAN: { icon: "fa-list-alt", desc: "Penilaian klinis: Fisik, nyeri, risiko jatuh, barthel index, dekubitus & balance cairan" },
-            CPPT: { icon: "fa-pencil-square-o", desc: "Catatan Perkembangan Pasien Terintegrasi format SOAP DPJP" },
-            TRIAGE: { icon: "fa-ambulance", desc: "Skrining & penilaian kegawatdaruratan triase Instalasi Gawat Darurat" },
-            OPERASI: { icon: "fa-scissors", desc: "Laporan tindakan pembedahan intra-operatif, operator & anastesi" },
-            SSC: { icon: "fa-shield", desc: "Surgical Safety Checklist (Sign-in, Time-out, Sign-out kamar operasi)" },
-            GENERAL_CONSENT: { icon: "fa-check-square-o", desc: "Persetujuan umum perawatan pasien dan hak & kewajiban pasien" },
-            EDUKASI: { icon: "fa-comments-o", desc: "Formulir pemberian edukasi terintegrasi kepada pasien / keluarga" }
-        };
+        var infoKeluar = keluar ? ' <span style="color:#94a3b8; margin: 0 3px;">|</span> <span class="audit-meta-lbl">Keluar:</span> <b>' + keluar + '</b>' : '';
+        var titleKeluar = keluar ? ' | Keluar: ' + keluar : '';
 
         var html = "";
 
-        var infoKeluar = keluar ? ' <span style="color:#94a3b8; margin: 0 4px;">|</span> <span class="audit-meta-lbl">Keluar:</span> <b>' + keluar + '</b>' : '';
-        var titleKeluar = keluar ? ' | Keluar: ' + keluar : '';
-
-        // 1. Patient Summary Card
-        html += '<div class="audit-detail-card audit-detail-patient-box">' +
-                '  <div class="audit-detail-avatar"><i class="x-fa fa-user"></i></div>' +
-                '  <div class="audit-detail-pinfo">' +
-                '    <div class="audit-detail-pname">' +
-                '      <span>' + nama + '</span>' +
-                '      <span class="audit-pill-tag audit-pill-blue">' + jk + ', ' + umur + ' th</span>' +
-                '      <span class="audit-pill-tag audit-pill-green">' + jenisLayanan + '</span>' +
+        // 1. Compact Merged Patient & Status Card
+        html += '<div class="audit-detail-card audit-detail-compact-card">' +
+                '  <div class="audit-detail-top-row">' +
+                '    <div class="audit-detail-avatar"><i class="x-fa fa-user"></i></div>' +
+                '    <div class="audit-detail-pinfo">' +
+                '      <div class="audit-detail-pname">' +
+                '        <span>' + nama + '</span>' +
+                '        <span class="audit-pill-tag audit-pill-blue">' + jk + ', ' + umur + ' th</span>' +
+                '        <span class="audit-pill-tag audit-pill-green">' + jenisLayanan + '</span>' +
+                '      </div>' +
+                '      <div class="audit-detail-meta-grid">' +
+                '        <div class="audit-meta-item" title="No. Rekam Medis: ' + norm + '"><i class="x-fa fa-id-card-o"></i><span class="audit-meta-lbl">RM:</span><b>' + norm + '</b></div>' +
+                '        <div class="audit-meta-item" title="No. Registrasi: ' + nopen + '"><i class="x-fa fa-hashtag"></i><span class="audit-meta-lbl">Reg:</span><b>' + nopen + '</b></div>' +
+                '        <div class="audit-meta-item" title="Ruangan: ' + ruangan + '"><i class="x-fa fa-hospital-o"></i><span class="audit-meta-lbl">Ruang:</span><b>' + ruangan + '</b></div>' +
+                '        <div class="audit-meta-item" title="No. Kunjungan: ' + kunjungan + '"><i class="x-fa fa-exchange"></i><span class="audit-meta-lbl">Kunj:</span><b>' + kunjungan + '</b></div>' +
+                '        <div class="audit-meta-item" title="DPJP: ' + dpjp + '"><i class="x-fa fa-user-md"></i><span class="audit-meta-lbl">DPJP:</span><b>' + dpjp + '</b></div>' +
+                '        <div class="audit-meta-item" title="Masuk: ' + masuk + titleKeluar + '"><i class="x-fa fa-calendar-check-o"></i><span class="audit-meta-lbl">Masuk:</span><b>' + masuk + '</b>' + infoKeluar + '</div>' +
+                '      </div>' +
                 '    </div>' +
-                '    <div class="audit-detail-meta-grid">' +
-                '      <div class="audit-meta-item" title="No. Rekam Medis: ' + norm + '"><i class="x-fa fa-id-card-o"></i><span class="audit-meta-lbl">No. RM:</span><b>' + norm + '</b></div>' +
-                '      <div class="audit-meta-item" title="No. Registrasi: ' + nopen + '"><i class="x-fa fa-hashtag"></i><span class="audit-meta-lbl">No. Reg:</span><b>' + nopen + '</b></div>' +
-                '      <div class="audit-meta-item" title="Ruangan: ' + ruangan + '"><i class="x-fa fa-hospital-o"></i><span class="audit-meta-lbl">Ruangan:</span><b>' + ruangan + '</b></div>' +
-                '      <div class="audit-meta-item" title="No. Kunjungan: ' + kunjungan + '"><i class="x-fa fa-exchange"></i><span class="audit-meta-lbl">Kunjungan:</span><b>' + kunjungan + '</b></div>' +
-                '      <div class="audit-meta-item" title="DPJP: ' + dpjp + '"><i class="x-fa fa-user-md"></i><span class="audit-meta-lbl">DPJP:</span><b>' + dpjp + '</b></div>' +
-                '      <div class="audit-meta-item" title="Masuk: ' + masuk + titleKeluar + '"><i class="x-fa fa-calendar-check-o"></i><span class="audit-meta-lbl">Masuk:</span><b>' + masuk + '</b>' + infoKeluar + '</div>' +
-                '    </div>' +
-                '  </div>' +
-                '  <div class="audit-detail-score">' +
-                '    <div class="audit-score-num" style="color: ' + pColor + ';">' + persen + '%</div>' +
-                '    <div class="audit-score-lbl" style="color: ' + pColor + ';">' + pStatusText + '</div>' +
-                '  </div>' +
-                '</div>';
-
-        // 2. Status & Fast-Lane Verification Strip
-        html += '<div class="audit-status-strip">' +
-                '  <div class="audit-status-indicators">' +
-                '    <div class="audit-status-item">' +
-                '      <span style="color:#2563eb; display:inline-flex; align-items:center;">' + auditrekammedis.Sgkit.ikon("shield") + '</span> Status Verifikasi RM:' +
-                '      ' + auditrekammedis.Sgkit.badge(vText, vLevel, vIkon) +
-                '    </div>' +
-                '    <div class="audit-status-item">' +
-                '      <span style="color:#16a34a; display:inline-flex; align-items:center;">' + auditrekammedis.Sgkit.ikon("file") + '</span> Kelengkapan Berkas Klaim:' +
-                '      ' + auditrekammedis.Sgkit.badge(bText, bLevel, bIkon) +
+                '    <div class="audit-detail-score">' +
+                '      <div class="audit-score-num" style="color: ' + pColor + ';">' + persen + '%</div>' +
+                '      <div class="audit-score-lbl" style="color: ' + pColor + ';">' + pStatusText + '</div>' +
                 '    </div>' +
                 '  </div>' +
-                '  <div class="audit-status-btns">' +
-                '    <button type="button" class="btn-act-quick" onclick="Ext.ComponentQuery.query(\'auditrekammedis-workspace\')[0].getController().onQuickCompleteCurrent()" title="Tandai Selesai & Lengkap Sekaligus">' +
-                '      ' + auditrekammedis.Sgkit.ikon("checkc", "arm-svg-btn") + '<span>Tandai Selesai &amp; Lengkap</span>' +
-                '    </button>' +
-                '    <button type="button" class="btn-act-update" onclick="Ext.ComponentQuery.query(\'auditrekammedis-workspace\')[0].getController().onOpenStatusDialogCurrent()" title="Buka dialog pemilihan status">' +
-                '      ' + auditrekammedis.Sgkit.ikon("sliders", "arm-svg-btn") + '<span>Ubah Status</span>' +
-                '    </button>' +
+                '  <div class="audit-detail-bottom-row">' +
+                '    <div class="audit-status-indicators">' +
+                '      <div class="audit-status-item">' +
+                '        <span style="color:#2563eb; display:inline-flex; align-items:center;">' + auditrekammedis.Sgkit.ikon("shield") + '</span> VRM:' +
+                '        ' + auditrekammedis.Sgkit.badge(vText, vLevel, vIkon, "arm-badge--compact") +
+                '      </div>' +
+                '      <div class="audit-status-item">' +
+                '        <span style="color:#16a34a; display:inline-flex; align-items:center;">' + auditrekammedis.Sgkit.ikon("file") + '</span> Berkas:' +
+                '        ' + auditrekammedis.Sgkit.badge(bText, bLevel, bIkon, "arm-badge--compact") +
+                '      </div>' +
+                '    </div>' +
+                '    <div class="audit-status-btns">' +
+                '      <button type="button" class="btn-act-quick" onclick="Ext.ComponentQuery.query(\'auditrekammedis-workspace\')[0].getController().onQuickCompleteCurrent()" title="Tandai Selesai & Lengkap Sekaligus">' +
+                '        ' + auditrekammedis.Sgkit.ikon("checkc", "arm-svg-btn") + '<span>Tandai Selesai &amp; Lengkap</span>' +
+                '      </button>' +
+                '      <button type="button" class="btn-act-update" onclick="Ext.ComponentQuery.query(\'auditrekammedis-workspace\')[0].getController().onOpenStatusDialogCurrent()" title="Buka dialog pemilihan status">' +
+                '        ' + auditrekammedis.Sgkit.ikon("sliders", "arm-svg-btn") + '<span>Ubah Status</span>' +
+                '      </button>' +
+                '    </div>' +
                 '  </div>' +
                 '</div>';
 
-        // 3. Anomaly Alert Box (if any)
+        // 2. Compact Anomaly Alert Box (if any)
         if (anomalis.length > 0) {
             html += '<div class="audit-anomali-alert">' +
                     '  <div class="audit-anomali-alert-title">' +
                     '    <i class="x-fa fa-exclamation-triangle"></i>' +
-                    '    <span>Ditemukan <b>' + anomalis.length + ' catatan anomali / ketidaksesuaian</b> pada rekam medis kunjungan ini:</span>' +
+                    '    <span><b>' + anomalis.length + ' Anomali:</b> ' + Ext.Array.map(anomalis, function(item) { return Ext.String.htmlEncode(item); }).join(' &bull; ') + '</span>' +
                     '  </div>' +
-                    '  <ul class="audit-anomali-alert-list">';
-            Ext.each(anomalis, function(item) {
-                html += '<li>' + Ext.String.htmlEncode(item) + '</li>';
-            });
-            html += '  </ul>' +
                     '</div>';
         }
 
-        // 4. Checklist Documents List
+        // 3. Frozen Checklist Header
         var docKeys = Ext.Object.getKeys(docs);
         var totalDocs = docKeys.length;
         var countLengkap = 0;
@@ -849,7 +839,26 @@ onSelectPatient: function(record) {
                 '  <span class="audit-checklist-count">' + countLengkap + ' dari ' + totalDocs + ' Dokumen Lengkap</span>' +
                 '</div>';
 
-        html += '<div class="audit-docs-list">';
+        return html;
+    },
+
+    buildDetailListHtml: function(rec) {
+        var docs = rec.get("DOCS_STATUS") || {};
+        var docMeta = {
+            RESUME: { icon: "fa-file-text-o", desc: "Ringkasan perawatan pulang, diagnosa akhir, komorbiditas & terapi keluar" },
+            DIAGNOSA: { icon: "fa-stethoscope", desc: "Koding diagnosa primer/sekunder ICD-10 & tindakan medis ICD-9-CM" },
+            ANAMNESIS: { icon: "fa-user-md", desc: "Keluhan utama, riwayat penyakit, alergi, dan pengkajian awal klinis" },
+            TTV: { icon: "fa-heartbeat", desc: "Pemeriksaan tanda vital: Tekanan darah, nadi, suhu, nafas & SpO2" },
+            PENILAIAN: { icon: "fa-list-alt", desc: "Penilaian klinis: Fisik, nyeri, risiko jatuh, barthel index, dekubitus & balance cairan" },
+            CPPT: { icon: "fa-pencil-square-o", desc: "Catatan Perkembangan Pasien Terintegrasi format SOAP DPJP" },
+            TRIAGE: { icon: "fa-ambulance", desc: "Skrining & penilaian kegawatdaruratan triase Instalasi Gawat Darurat" },
+            OPERASI: { icon: "fa-scissors", desc: "Laporan tindakan pembedahan intra-operatif, operator & anastesi" },
+            SSC: { icon: "fa-shield", desc: "Surgical Safety Checklist (Sign-in, Time-out, Sign-out kamar operasi)" },
+            GENERAL_CONSENT: { icon: "fa-check-square-o", desc: "Persetujuan umum perawatan pasien dan hak & kewajiban pasien" },
+            EDUKASI: { icon: "fa-comments-o", desc: "Formulir pemberian edukasi terintegrasi kepada pasien / keluarga" }
+        };
+
+        var html = '<div class="audit-docs-list">';
         Ext.Object.each(docs, function(k, v) {
             var m = docMeta[k] || { icon: "fa-file-text-o", desc: "Dokumen Rekam Medis Klinis Pasien" };
             var iconCls = v.status === 1 ? "doc-icon-ok" : (v.status === 2 ? "doc-icon-warn" : "doc-icon-empty");
@@ -963,46 +972,46 @@ Ext.define("auditrekammedis.Workspace", {
             '.audit-master-grid .x-grid-item-selected { background-color: #e0f2fe !important; border-color: #7dd3fc !important; }' +
             '.audit-master-grid .x-grid-item:hover { background-color: #f1f5f9 !important; cursor: pointer !important; }' +
 
-            // Detail Panel Styling
-            '.audit-detail-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); margin-bottom: 12px; }' +
-            '.audit-detail-patient-box { padding: 14px 18px; display: flex; align-items: flex-start; gap: 16px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border-radius: 8px; border: 1px solid #e2e8f0; }' +
-            '.audit-detail-avatar { width: 48px; height: 48px; border-radius: 50%; background: #e0e7ff; color: #3730a3; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }' +
+            // Detail Panel Styling (Compact + Frozen Header)
+            '.audit-detail-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); margin-bottom: 8px; }' +
+            '.audit-detail-compact-card { padding: 10px 14px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }' +
+            '.audit-detail-top-row { display: flex; align-items: center; gap: 12px; }' +
+            '.audit-detail-bottom-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e8f0; }' +
+            '.audit-detail-avatar { width: 38px; height: 38px; border-radius: 50%; background: #e0e7ff; color: #3730a3; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }' +
             '.audit-detail-pinfo { flex: 1; min-width: 0; }' +
-            '.audit-detail-pname { font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }' +
-            '.audit-pill-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 9999px; }' +
+            '.audit-detail-pname { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }' +
+            '.audit-pill-tag { display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 600; padding: 1px 8px; border-radius: 9999px; }' +
             '.audit-pill-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }' +
             '.audit-pill-green { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }' +
             '.audit-pill-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }' +
-            '.audit-detail-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; font-size: 12px; color: #475569; margin-top: 8px; }' +
-            '.audit-meta-item { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }' +
-            '.audit-meta-item i { color: #2563eb; width: 16px; text-align: center; flex-shrink: 0; }' +
+            '.audit-detail-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 12px; font-size: 11.5px; color: #475569; }' +
+            '.audit-meta-item { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }' +
+            '.audit-meta-item i { color: #2563eb; width: 14px; text-align: center; flex-shrink: 0; }' +
             '.audit-meta-lbl { color: #64748b; font-weight: 500; flex-shrink: 0; }' +
             '.audit-meta-item b { color: #0f172a; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }' +
-            '.audit-detail-score { text-align: center; padding: 6px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; min-width: 90px; }' +
-            '.audit-score-num { font-size: 26px; font-weight: 800; line-height: 30px; }' +
-            '.audit-score-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }' +
+            '.audit-detail-score { text-align: center; padding: 4px 10px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; min-width: 74px; flex-shrink: 0; }' +
+            '.audit-score-num { font-size: 20px; font-weight: 800; line-height: 24px; }' +
+            '.audit-score-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }' +
 
             // Status Action Strip
-            '.audit-status-strip { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 18px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }' +
-            '.audit-status-indicators { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }' +
-            '.audit-status-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #334155; }' +
-            '.audit-status-val { padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; }' +
+            '.audit-status-indicators { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }' +
+            '.audit-status-item { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: #334155; }' +
+            '.audit-status-val { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }' +
             '.val-selesai { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }' +
             '.val-proses { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }' +
             '.val-belum { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }' +
-            '.audit-status-btns { display: flex; align-items: center; gap: 8px; }' +
-            '.btn-act-quick { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; padding: 6px 14px; border-radius: 9999px; font-weight: 600; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }' +
+            '.audit-status-btns { display: flex; align-items: center; gap: 6px; }' +
+            '.btn-act-quick { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; padding: 4px 12px; border-radius: 9999px; font-weight: 600; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease; }' +
             '.btn-act-quick:hover { background: #dcfce7; border-color: #4ade80; }' +
-            '.btn-act-update { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 6px 14px; border-radius: 9999px; font-weight: 600; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }' +
+            '.btn-act-update { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; padding: 4px 12px; border-radius: 9999px; font-weight: 600; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease; }' +
             '.btn-act-update:hover { background: #dbeafe; border-color: #60a5fa; }' +
 
-            // Anomaly Alert Box
-            '.audit-anomali-alert { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }' +
-            '.audit-anomali-alert-title { font-size: 13px; font-weight: 700; color: #b91c1c; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }' +
-            '.audit-anomali-alert-list { margin: 0; padding-left: 24px; color: #991b1b; font-size: 12px; line-height: 1.6; }' +
+            // Anomaly Alert Box (Compact)
+            '.audit-anomali-alert { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 6px 12px; margin-bottom: 8px; }' +
+            '.audit-anomali-alert-title { font-size: 11.5px; font-weight: 500; color: #991b1b; display: flex; align-items: center; gap: 6px; line-height: 1.4; }' +
 
             // Checklist Section
-            '.audit-checklist-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 4px; }' +
+            '.audit-checklist-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; padding: 2px 4px; }' +
             '.audit-checklist-title { font-size: 14px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; }' +
             '.audit-checklist-count { font-size: 12px; font-weight: 600; color: #2563eb; background: #eff6ff; padding: 3px 10px; border-radius: 12px; border: 1px solid #bfdbfe; }' +
             '.audit-docs-list { display: flex; flex-direction: column; gap: 8px; }' +
@@ -1442,14 +1451,22 @@ Ext.define("auditrekammedis.Workspace", {
                 itemId: "detail-audit-panel",
                 title: '<i class="x-fa fa-clipboard-check" style="color: #2563eb; margin-right: 6px;"></i> Detail Kelengkapan Rekam Medis & Fast-Lane Verifikasi',
                 border: true,
-                layout: "fit",
+                layout: { type: "vbox", align: "stretch" },
                 bodyStyle: "background: #f8fafc;",
                 items: [
                     {
+                        xtype: "component",
+                        itemId: "detail-header-fixed",
+                        hidden: true,
+                        padding: "10 14 0 14",
+                        html: ""
+                    },
+                    {
                         xtype: "container",
                         itemId: "detail-scroll-container",
+                        flex: 1,
                         scrollable: "y",
-                        padding: 16,
+                        padding: "8 14 14 14",
                         html: me.getEmptyDetailHtml()
                     }
                 ]
