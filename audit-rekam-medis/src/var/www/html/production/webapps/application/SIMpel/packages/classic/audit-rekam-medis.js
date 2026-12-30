@@ -281,6 +281,7 @@ Ext.define("auditrekammedis.WorkspaceController", {
             targetXtype = docInfo.xtype || "rekammedis-resume-workspace",
             namaDoc = docInfo.nama || "Dokumen Rekam Medis";
 
+        var jkKode = (record.get("JENIS_KELAMIN") == "L" || record.get("JENIS_KELAMIN") == 1) ? 1 : 2;
         var kjgnModel = Ext.create("data.model.Kunjungan", {
             NOMOR: record.get("KUNJUNGAN"),
             NOPEN: record.get("NOPEN"),
@@ -293,11 +294,30 @@ Ext.define("auditrekammedis.WorkspaceController", {
             REFERENSI: {
                 PENDAFTARAN: {
                     NOMOR: record.get("NOPEN"),
-                    NORM: record.get("NORM")
+                    NORM: record.get("NORM"),
+                    REFERENSI: {
+                        PASIEN: {
+                            NORM: record.get("NORM"),
+                            NAMA: record.get("NAMA_PASIEN"),
+                            UMUR: record.get("UMUR") || 0,
+                            JENIS_KELAMIN: jkKode
+                        },
+                        TUJUAN: {
+                            RUANGAN: record.get("RUANGAN"),
+                            REFERENSI: {
+                                RUANGAN: {
+                                    ID: record.get("RUANGAN"),
+                                    DESKRIPSI: record.get("NAMA_RUANGAN"),
+                                    JENIS_KUNJUNGAN: record.get("JENIS_KUNJUNGAN")
+                                }
+                            }
+                        }
+                    }
                 },
                 RUANGAN: {
                     ID: record.get("RUANGAN"),
-                    DESKRIPSI: record.get("NAMA_RUANGAN")
+                    DESKRIPSI: record.get("NAMA_RUANGAN"),
+                    JENIS_KUNJUNGAN: record.get("JENIS_KUNJUNGAN")
                 }
             }
         });

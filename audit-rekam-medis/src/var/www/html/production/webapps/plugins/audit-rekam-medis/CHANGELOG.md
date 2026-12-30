@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123008] - 2026-12-30
+### Fixed
+- Melengkapi struktur `REFERENSI.PENDAFTARAN.REFERENSI.PASIEN` (`NORM`, `NAMA`, `UMUR`, `JENIS_KELAMIN`), `TUJUAN`, dan `JENIS_KUNJUNGAN` pada model `data.model.Kunjungan` di `openFastLaneEdit` untuk mencegah `TypeError: Cannot read properties of undefined (reading 'PASIEN')` saat membuka form Penilaian.
+
 ## [1.0.0-26123007] - 2026-12-30
 ### Removed
 - Menghilangkan badge `VRM` dan `Klaim` pada kolom `Kunjungan & Ruang` di tabel Daftar Pasien Audit kiri agar baris lebih ringkas dan tidak melebar/boros (status tetap tampil lengkap pada strip detail di panel kanan).
