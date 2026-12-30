@@ -1405,24 +1405,10 @@ Ext.define("auditrekammedis.Workspace", {
                         renderer: function(val, meta, rec) {
                             var tgl = rec.get("MASUK") ? Ext.Date.format(rec.get("MASUK"), "d/m/Y H:i") : "-";
                             var nmRuangan = Ext.String.htmlEncode(rec.get("NAMA_RUANGAN") || "-");
-                            var vVal = rec.get("STATUS_VERIFIKASI_RM");
-                            var bVal = rec.get("STATUS_KELENGKAPAN_BERKAS");
-                            
-                            var vLabel = vVal === 2 ? "Selesai" : (vVal === 1 ? "Proses" : "Belum");
-                            var vLevel = vVal === 2 ? "ok" : (vVal === 1 ? "warn" : "danger");
-                            var vIkon = vVal === 2 ? "checkc" : (vVal === 1 ? "clock" : "warn");
-
-                            var bLabel = bVal === 2 ? "Lengkap" : "Belum";
-                            var bLevel = bVal === 2 ? "ok" : "danger";
-                            var bIkon = bVal === 2 ? "checkc" : "warn";
 
                             return '<div style="line-height: 1.35;">' +
                                    '  <b style="color: #1e293b; font-size: 11px;">' + nmRuangan + '</b><br>' +
-                                   '  <span style="color: #64748b; font-size: 10px;">Reg: ' + val + ' | ' + tgl + '</span><br>' +
-                                   '  <div style="margin-top: 3px; display: flex; gap: 4px; flex-wrap: wrap;">' +
-                                   '    ' + auditrekammedis.Sgkit.badge("VRM: " + vLabel, vLevel, vIkon, "arm-badge--compact") +
-                                   '    ' + auditrekammedis.Sgkit.badge("Klaim: " + bLabel, bLevel, bIkon, "arm-badge--compact") +
-                                   '  </div>' +
+                                   '  <span style="color: #64748b; font-size: 10px;">Reg: ' + val + ' | ' + tgl + '</span>' +
                                    '</div>';
                         }
                     },

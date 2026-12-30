@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123007] - 2026-12-30
+### Removed
+- Menghilangkan badge `VRM` dan `Klaim` pada kolom `Kunjungan & Ruang` di tabel Daftar Pasien Audit kiri agar baris lebih ringkas dan tidak melebar/boros (status tetap tampil lengkap pada strip detail di panel kanan).
+
 ## [1.0.0-26123006] - 2026-12-30
 ### Fixed
 - Memperbaiki double border pada input form dengan memindahkan border membulat (`border-radius: 10px`) ke `.x-form-trigger-wrap-default` dan menghilangkan border dalam `.x-form-text-wrap-default` agar persis seperti SIMGoS tema baru.
