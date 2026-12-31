@@ -850,12 +850,17 @@ onSelectPatient: function(record) {
             ANAMNESIS: { icon: "fa-user-md", desc: "Keluhan utama, riwayat penyakit, alergi, dan pengkajian awal klinis" },
             TTV: { icon: "fa-heartbeat", desc: "Pemeriksaan tanda vital: Tekanan darah, nadi, suhu, nafas & SpO2" },
             PENILAIAN: { icon: "fa-list-alt", desc: "Penilaian klinis: Fisik, nyeri, risiko jatuh, barthel index, dekubitus & balance cairan" },
-            CPPT: { icon: "fa-pencil-square-o", desc: "Catatan Perkembangan Pasien Terintegrasi format SOAP DPJP" },
+            CPPT: { icon: "fa-pencil-square-o", desc: "Catatan Perkembangan Pasien Terintegrasi format SOAP DPJP (IGD, Rajal & Ranap)" },
+            ASKEP: { icon: "fa-user-plus", desc: "Asuhan keperawatan terintegrasi dan status verifikasi perawat" },
             TRIAGE: { icon: "fa-ambulance", desc: "Skrining & penilaian kegawatdaruratan triase Instalasi Gawat Darurat" },
+            PENUNJANG: { icon: "fa-flask", desc: "Order pemeriksaan penunjang (Lab/Radiologi) hingga final hasil" },
+            RESEP: { icon: "fa-medkit", desc: "Order e-resep farmasi hingga telaah akhir & penyerahan obat" },
             OPERASI: { icon: "fa-scissors", desc: "Laporan tindakan pembedahan intra-operatif, operator & anastesi" },
             SSC: { icon: "fa-shield", desc: "Surgical Safety Checklist (Sign-in, Time-out, Sign-out kamar operasi)" },
             GENERAL_CONSENT: { icon: "fa-check-square-o", desc: "Persetujuan umum perawatan pasien dan hak & kewajiban pasien" },
-            EDUKASI: { icon: "fa-comments-o", desc: "Formulir pemberian edukasi terintegrasi kepada pasien / keluarga" }
+            INFORMED_CONSENT: { icon: "fa-file-text", desc: "Persetujuan atau penolakan tindakan medis dokter / transfusi darah" },
+            EDUKASI: { icon: "fa-comments-o", desc: "Formulir pemberian edukasi terintegrasi kepada pasien / keluarga" },
+            OKSIGEN: { icon: "fa-cloud", desc: "Catatan pemakaian oksigen (pasang, flow L/menit, lepas & total)" }
         };
 
         var html = '<div class="audit-docs-list">';

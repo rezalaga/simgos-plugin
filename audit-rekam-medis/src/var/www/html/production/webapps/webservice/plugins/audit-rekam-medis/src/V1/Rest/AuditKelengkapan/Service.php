@@ -41,13 +41,17 @@ class Service extends DBService
             'ANAMNESIS' => ['ID' => 'ANAMNESIS', 'NAMA' => 'Anamnesis', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'rekammedis-anamnesis-workspace'],
             'TTV' => ['ID' => 'TTV', 'NAMA' => 'Tanda Vital', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'rekammedis-pemerikasaan-umum-tandavital-workspace'],
             'PENILAIAN' => ['ID' => 'PENILAIAN', 'NAMA' => 'Penilaian', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'rekammedis-penilaian-workspace'],
-            'CPPT' => ['ID' => 'CPPT', 'NAMA' => 'CPPT DPJP', 'BOBOT' => 15, 'JENIS_KUNJUNGAN' => '3', 'TARGET_XTYPE' => 'rekammedis-cppt-workspace'],
+            'CPPT' => ['ID' => 'CPPT', 'NAMA' => 'CPPT DPJP', 'BOBOT' => 15, 'JENIS_KUNJUNGAN' => '1,2,3', 'TARGET_XTYPE' => 'rekammedis-cppt-workspace'],
+            'ASKEP' => ['ID' => 'ASKEP', 'NAMA' => 'Asuhan Keperawatan', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'rekammedis-keperawatan-asuhan-workspace'],
             'TRIAGE' => ['ID' => 'TRIAGE', 'NAMA' => 'Triase', 'BOBOT' => 15, 'JENIS_KUNJUNGAN' => '2', 'TARGET_XTYPE' => 'rekammedis-triage-workspace'],
+            'PENUNJANG' => ['ID' => 'PENUNJANG', 'NAMA' => 'Penunjang (Lab/Rad)', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TRIGGER_CONDITION' => 'HAS_ORDER_PENUNJANG', 'TARGET_XTYPE' => 'order-lab-workspace'],
+            'RESEP' => ['ID' => 'RESEP', 'NAMA' => 'Resep (Order & Serah)', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TRIGGER_CONDITION' => 'HAS_ORDER_RESEP', 'TARGET_XTYPE' => 'order-resep-workspace'],
             'OPERASI' => ['ID' => 'OPERASI', 'NAMA' => 'Laporan Operasi', 'BOBOT' => 15, 'JENIS_KUNJUNGAN' => 'ALL', 'TRIGGER_CONDITION' => 'HAS_SURGERY', 'TARGET_XTYPE' => 'laporan-operasi-workspace'],
             'SSC' => ['ID' => 'SSC', 'NAMA' => 'Surgical Safety Checklist', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TRIGGER_CONDITION' => 'HAS_SURGERY', 'TARGET_XTYPE' => 'laporan-operasi-workspace'],
             'GENERAL_CONSENT' => ['ID' => 'GENERAL_CONSENT', 'NAMA' => 'General Consent', 'BOBOT' => 5, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'rekammedis-uploaddocument-workspace'],
-            'INFORMED_CONSENT' => ['ID' => 'INFORMED_CONSENT', 'NAMA' => 'Informed Consent', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TRIGGER_CONDITION' => 'HAS_SURGERY', 'TARGET_XTYPE' => 'rekammedis-anamnesis-edukasi-workspace'],
-            'EDUKASI' => ['ID' => 'EDUKASI', 'NAMA' => 'Edukasi Pasien', 'BOBOT' => 5, 'JENIS_KUNJUNGAN' => '3', 'TARGET_XTYPE' => 'rekammedis-anamnesis-edukasi-workspace'],
+            'INFORMED_CONSENT' => ['ID' => 'INFORMED_CONSENT', 'NAMA' => 'Informed Consent', 'BOBOT' => 10, 'JENIS_KUNJUNGAN' => 'ALL', 'TRIGGER_CONDITION' => 'HAS_SURGERY', 'TARGET_XTYPE' => 'rekammedis-perencanaan-persetujuandokter-workspace'],
+            'EDUKASI' => ['ID' => 'EDUKASI', 'NAMA' => 'Edukasi Pasien', 'BOBOT' => 5, 'JENIS_KUNJUNGAN' => 'ALL', 'TARGET_XTYPE' => 'rekammedis-anamnesis-edukasi-workspace'],
+            'OKSIGEN' => ['ID' => 'OKSIGEN', 'NAMA' => 'Pemakaian Oksigen', 'BOBOT' => 5, 'JENIS_KUNJUNGAN' => 'ALL', 'TRIGGER_CONDITION' => 'HAS_O2', 'TARGET_XTYPE' => 'pemakaian-o2-workspace'],
             'REKONSILIASI_OBAT' => ['ID' => 'REKONSILIASI_OBAT', 'NAMA' => 'Rekonsiliasi Obat', 'BOBOT' => 5, 'JENIS_KUNJUNGAN' => '3', 'TRIGGER_CONDITION' => 'IS_FINAL', 'TARGET_XTYPE' => 'rekammedis-rekonsiliasiobat-admisi-form'],
         ];
     }
@@ -181,8 +185,23 @@ class Service extends DBService
                 (SELECT COUNT(*) FROM `medicalrecord`.`operasi` op WHERE op.KUNJUNGAN = k.NOMOR AND op.STATUS = 1) AS C_OPERASI,
                 (SELECT COUNT(*) FROM `medicalrecord`.`surgical_safety_checklist_signin` ssc WHERE ssc.KUNJUNGAN = k.NOMOR AND ssc.STATUS = 1) AS C_SSC,
                 (SELECT COUNT(*) FROM `medicalrecord`.`general_consent` gc WHERE (gc.NOPEN = k.NOPEN OR gc.NORM = p.NORM) AND gc.STATUS = 1) AS C_GC,
-                (SELECT COUNT(*) FROM `medicalrecord`.`persetujuan_tindakan_dokter` ptd WHERE ptd.KUNJUNGAN = k.NOMOR AND ptd.STATUS = 1) AS C_PTD,
-                (SELECT COUNT(*) FROM `medicalrecord`.`edukasi_pasien_keluarga` edu WHERE edu.KUNJUNGAN = k.NOMOR AND edu.STATUS = 1) AS C_EDUKASI,
+                (CASE WHEN
+                    EXISTS (SELECT 1 FROM `medicalrecord`.`persetujuan_tindakan_dokter` ptd WHERE ptd.KUNJUNGAN = k.NOMOR AND ptd.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`persetujuan_pemberian_transfusi_darah` ptd2 WHERE ptd2.KUNJUNGAN = k.NOMOR AND ptd2.STATUS != 0)
+                THEN 1 ELSE 0 END) AS C_PTD,
+                (CASE WHEN
+                    EXISTS (SELECT 1 FROM `medicalrecord`.`edukasi_pasien_keluarga` edu WHERE edu.KUNJUNGAN = k.NOMOR AND edu.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`edukasi_emergency` edue WHERE edue.KUNJUNGAN = k.NOMOR AND edue.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`edukasi_end_of_life` edul WHERE edul.KUNJUNGAN = k.NOMOR AND edul.STATUS != 0)
+                THEN 1 ELSE 0 END) AS C_EDUKASI,
+                (SELECT COUNT(*) FROM `medicalrecord`.`asuhan_keperawatan` ak WHERE ak.KUNJUNGAN = k.NOMOR AND ak.STATUS = 2) AS C_ASKEP_VERIF,
+                (SELECT COUNT(*) FROM `medicalrecord`.`asuhan_keperawatan` ak WHERE ak.KUNJUNGAN = k.NOMOR AND ak.STATUS = 1) AS C_ASKEP_WAIT,
+                ((SELECT COUNT(*) FROM `layanan`.`order_lab` ol WHERE ol.KUNJUNGAN = k.NOMOR AND ol.STATUS != 0) + (SELECT COUNT(*) FROM `layanan`.`order_rad` orad WHERE orad.KUNJUNGAN = k.NOMOR AND orad.STATUS != 0)) AS C_PENUNJANG_TOTAL,
+                ((SELECT COUNT(*) FROM `layanan`.`order_lab` ol LEFT JOIN `pendaftaran`.`kunjungan` kl ON kl.REF = ol.NOMOR AND kl.STATUS != 0 WHERE ol.KUNJUNGAN = k.NOMOR AND ol.STATUS != 0 AND (ol.STATUS = 1 OR kl.NOMOR IS NULL OR kl.STATUS = 1)) + (SELECT COUNT(*) FROM `layanan`.`order_rad` orad LEFT JOIN `pendaftaran`.`kunjungan` kr ON kr.REF = orad.NOMOR AND kr.STATUS != 0 WHERE orad.KUNJUNGAN = k.NOMOR AND orad.STATUS != 0 AND (orad.STATUS = 1 OR kr.NOMOR IS NULL OR kr.STATUS = 1))) AS C_PENUNJANG_PENDING,
+                (SELECT COUNT(*) FROM `layanan`.`order_resep` ores WHERE ores.KUNJUNGAN = k.NOMOR AND ores.STATUS NOT IN (0, 3)) AS C_RESEP_TOTAL,
+                (SELECT COUNT(*) FROM `layanan`.`order_resep` ores LEFT JOIN `pendaftaran`.`kunjungan` kf ON kf.REF = ores.NOMOR AND kf.STATUS != 0 LEFT JOIN `layanan`.`telaah_awal_resep` ta ON ta.RESEP = kf.NOMOR AND ta.JENIS = 2 AND ta.STATUS = 1 WHERE ores.KUNJUNGAN = k.NOMOR AND ores.STATUS NOT IN (0, 3) AND (ores.STATUS = 1 OR kf.NOMOR IS NULL OR kf.STATUS = 1 OR ta.RESEP IS NULL)) AS C_RESEP_PENDING,
+                (SELECT COUNT(*) FROM `layanan`.`o2` o2 WHERE o2.KUNJUNGAN = k.NOMOR AND o2.STATUS != 0) AS C_O2_TOTAL,
+                (SELECT COUNT(*) FROM `layanan`.`o2` o2 WHERE o2.KUNJUNGAN = k.NOMOR AND o2.STATUS != 0 AND o2.LEPAS IS NULL) AS C_O2_OPEN,
                 (SELECT COUNT(*) FROM `medicalrecord`.`rekonsiliasi_discharge` rk WHERE (rk.PENDAFTARAN = k.NOPEN OR rk.KUNJUNGAN = k.NOMOR) AND rk.STATUS = 1) AS C_REKONSILIASI
             FROM `pendaftaran`.`kunjungan` k
             JOIN `pendaftaran`.`pendaftaran` p ON p.NOMOR = k.NOPEN AND p.STATUS != 0
@@ -334,13 +353,14 @@ class Service extends DBService
         $totalBobotWajib += 10;
         if ($penilaianTerisi) $totalBobotTerisi += 10;
 
-        // 5. CPPT & VERIFIKASI DPJP (Terutama Rawat Inap)
-        if ($jk === 3) {
+        // 5. CPPT & VERIFIKASI DPJP (Rajal, IGD, dan Rawat Inap)
+        if ($jk === 1 || $jk === 2 || $jk === 3) {
             $cpptTerisi = (int) $row['C_CPPT'] > 0;
             $cpptDpjpTerisi = (int) $row['C_CPPT_DPJP'] > 0;
+            $cpptNama = $jk === 1 ? 'CPPT Rajal' : ($jk === 2 ? 'CPPT IGD' : 'CPPT');
             $docsStatus['CPPT'] = [
                 'kode' => 'CPPT',
-                'nama' => 'CPPT',
+                'nama' => $cpptNama,
                 'status' => $cpptDpjpTerisi ? 1 : ($cpptTerisi ? 2 : 0),
                 'xtype' => 'rekammedis-cppt-workspace'
             ];
@@ -349,12 +369,29 @@ class Service extends DBService
                 $totalBobotTerisi += 15;
             } elseif ($cpptTerisi) {
                 $totalBobotTerisi += 8;
-                $anomaliList[] = 'Terdapat CPPT masuk tetapi belum diverifikasi/diisi oleh DPJP.';
+                $anomaliList[] = 'Terdapat ' . $cpptNama . ' masuk tetapi belum diverifikasi/diisi oleh DPJP.';
             } else {
-                if ($durasiJam >= 24) {
+                if ($jk === 3 && $durasiJam >= 24) {
                     $anomaliList[] = 'Pasien dirawat inap lebih dari 24 jam tanpa ada CPPT harian DPJP.';
                 }
             }
+        }
+
+        // 5b. ASUHAN KEPERAWATAN (ASKEP) & STATUS VERIFIKASI
+        $askepVerif = isset($row['C_ASKEP_VERIF']) ? (int) $row['C_ASKEP_VERIF'] : 0;
+        $askepWait = isset($row['C_ASKEP_WAIT']) ? (int) $row['C_ASKEP_WAIT'] : 0;
+        $docsStatus['ASKEP'] = [
+            'kode' => 'ASKEP',
+            'nama' => $askepWait > 0 && $askepVerif === 0 ? 'Askep (Tunggu Verifikasi)' : 'Asuhan Keperawatan',
+            'status' => $askepVerif > 0 ? 1 : ($askepWait > 0 ? 2 : 0),
+            'xtype' => 'rekammedis-keperawatan-asuhan-workspace'
+        ];
+        $totalBobotWajib += 10;
+        if ($askepVerif > 0) {
+            $totalBobotTerisi += 10;
+        } elseif ($askepWait > 0) {
+            $totalBobotTerisi += 5;
+            $anomaliList[] = 'Terdapat ' . $askepWait . ' Asuhan Keperawatan menunggu verifikasi.';
         }
 
         // 6. TRIASE (Khusus IGD)
@@ -415,17 +452,92 @@ class Service extends DBService
         $totalBobotWajib += 5;
         if ($gcTerisi) $totalBobotTerisi += 5;
 
-        // 9. EDUKASI TERINTEGRASI (Rawat Inap)
-        if ($jk === 3) {
-            $eduTerisi = (int) $row['C_EDUKASI'] > 0;
-            $docsStatus['EDUKASI'] = [
-                'kode' => 'EDUKASI',
-                'nama' => 'Edukasi Pasien',
-                'status' => $eduTerisi ? 1 : 0,
-                'xtype' => 'rekammedis-anamnesis-edukasi-workspace'
+        // 9. EDUKASI TERINTEGRASI (Semua Jenis Pelayanan)
+        $eduTerisi = (int) $row['C_EDUKASI'] > 0;
+        $docsStatus['EDUKASI'] = [
+            'kode' => 'EDUKASI',
+            'nama' => 'Edukasi Pasien',
+            'status' => $eduTerisi ? 1 : 0,
+            'xtype' => 'rekammedis-anamnesis-edukasi-workspace'
+        ];
+        $totalBobotWajib += 5;
+        if ($eduTerisi) $totalBobotTerisi += 5;
+
+        // 10. PENUNJANG (ORDER -> FINAL HASIL, Kondisional bila ada order Lab/Rad)
+        $penunjangTotal = isset($row['C_PENUNJANG_TOTAL']) ? (int) $row['C_PENUNJANG_TOTAL'] : 0;
+        $penunjangPending = isset($row['C_PENUNJANG_PENDING']) ? (int) $row['C_PENUNJANG_PENDING'] : 0;
+        if ($penunjangTotal > 0) {
+            $penunjangFinal = $penunjangPending === 0;
+            $docsStatus['PENUNJANG'] = [
+                'kode' => 'PENUNJANG',
+                'nama' => 'Penunjang (Order & Final)',
+                'status' => $penunjangFinal ? 1 : 2,
+                'xtype' => 'order-lab-workspace'
+            ];
+            $totalBobotWajib += 10;
+            if ($penunjangFinal) {
+                $totalBobotTerisi += 10;
+            } else {
+                $totalBobotTerisi += 5;
+                $anomaliList[] = 'Terdapat ' . $penunjangPending . ' order penunjang (Lab/Rad) belum final hasil.';
+            }
+        }
+
+        // 11. RESEP (ORDER -> DISERAHKAN, Kondisional bila ada order Resep)
+        $resepTotal = isset($row['C_RESEP_TOTAL']) ? (int) $row['C_RESEP_TOTAL'] : 0;
+        $resepPending = isset($row['C_RESEP_PENDING']) ? (int) $row['C_RESEP_PENDING'] : 0;
+        if ($resepTotal > 0) {
+            $resepSelesai = $resepPending === 0;
+            $docsStatus['RESEP'] = [
+                'kode' => 'RESEP',
+                'nama' => 'Resep (Order & Serah)',
+                'status' => $resepSelesai ? 1 : 2,
+                'xtype' => 'order-resep-workspace'
+            ];
+            $totalBobotWajib += 10;
+            if ($resepSelesai) {
+                $totalBobotTerisi += 10;
+            } else {
+                $totalBobotTerisi += 5;
+                $anomaliList[] = 'Terdapat ' . $resepPending . ' order resep belum diterima/final/diserahkan.';
+            }
+        }
+
+        // 12. INFORMED CONSENT (Kondisional bila ada tindakan bedah atau sudah diisi)
+        $ptdTerisi = (int) $row['C_PTD'] > 0;
+        if ($hasSurgery || $ptdTerisi) {
+            $docsStatus['INFORMED_CONSENT'] = [
+                'kode' => 'INFORMED_CONSENT',
+                'nama' => 'Informed Consent',
+                'status' => $ptdTerisi ? 1 : 0,
+                'xtype' => 'rekammedis-perencanaan-persetujuandokter-workspace'
+            ];
+            $totalBobotWajib += 10;
+            if ($ptdTerisi) {
+                $totalBobotTerisi += 10;
+            } else {
+                $anomaliList[] = 'Terdapat tindakan pembedahan tetapi Informed Consent belum diisi.';
+            }
+        }
+
+        // 13. PEMAKAIAN OKSIGEN (Kondisional bila ada pemakaian O2)
+        $o2Total = isset($row['C_O2_TOTAL']) ? (int) $row['C_O2_TOTAL'] : 0;
+        $o2Open = isset($row['C_O2_OPEN']) ? (int) $row['C_O2_OPEN'] : 0;
+        if ($o2Total > 0) {
+            $o2BelumLepas = $o2Open > 0 && $isFinal;
+            $docsStatus['OKSIGEN'] = [
+                'kode' => 'OKSIGEN',
+                'nama' => 'Pemakaian Oksigen',
+                'status' => $o2BelumLepas ? 2 : 1,
+                'xtype' => 'pemakaian-o2-workspace'
             ];
             $totalBobotWajib += 5;
-            if ($eduTerisi) $totalBobotTerisi += 5;
+            if ($o2BelumLepas) {
+                $totalBobotTerisi += 2;
+                $anomaliList[] = 'Pemakaian oksigen masih terbuka (belum dilepas) saat pasien sudah keluar/final.';
+            } else {
+                $totalBobotTerisi += 5;
+            }
         }
 
         // Kalkulasi Persentase
@@ -513,8 +625,23 @@ class Service extends DBService
                 (SELECT COUNT(*) FROM `medicalrecord`.`operasi` op WHERE op.KUNJUNGAN = k.NOMOR AND op.STATUS = 1) AS C_OPERASI,
                 (SELECT COUNT(*) FROM `medicalrecord`.`surgical_safety_checklist_signin` ssc WHERE ssc.KUNJUNGAN = k.NOMOR AND ssc.STATUS = 1) AS C_SSC,
                 (SELECT COUNT(*) FROM `medicalrecord`.`general_consent` gc WHERE (gc.NOPEN = k.NOPEN OR gc.NORM = p.NORM) AND gc.STATUS = 1) AS C_GC,
-                (SELECT COUNT(*) FROM `medicalrecord`.`persetujuan_tindakan_dokter` ptd WHERE ptd.KUNJUNGAN = k.NOMOR AND ptd.STATUS = 1) AS C_PTD,
-                (SELECT COUNT(*) FROM `medicalrecord`.`edukasi_pasien_keluarga` edu WHERE edu.KUNJUNGAN = k.NOMOR AND edu.STATUS = 1) AS C_EDUKASI,
+                (CASE WHEN
+                    EXISTS (SELECT 1 FROM `medicalrecord`.`persetujuan_tindakan_dokter` ptd WHERE ptd.KUNJUNGAN = k.NOMOR AND ptd.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`persetujuan_pemberian_transfusi_darah` ptd2 WHERE ptd2.KUNJUNGAN = k.NOMOR AND ptd2.STATUS != 0)
+                THEN 1 ELSE 0 END) AS C_PTD,
+                (CASE WHEN
+                    EXISTS (SELECT 1 FROM `medicalrecord`.`edukasi_pasien_keluarga` edu WHERE edu.KUNJUNGAN = k.NOMOR AND edu.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`edukasi_emergency` edue WHERE edue.KUNJUNGAN = k.NOMOR AND edue.STATUS != 0)
+                    OR EXISTS (SELECT 1 FROM `medicalrecord`.`edukasi_end_of_life` edul WHERE edul.KUNJUNGAN = k.NOMOR AND edul.STATUS != 0)
+                THEN 1 ELSE 0 END) AS C_EDUKASI,
+                (SELECT COUNT(*) FROM `medicalrecord`.`asuhan_keperawatan` ak WHERE ak.KUNJUNGAN = k.NOMOR AND ak.STATUS = 2) AS C_ASKEP_VERIF,
+                (SELECT COUNT(*) FROM `medicalrecord`.`asuhan_keperawatan` ak WHERE ak.KUNJUNGAN = k.NOMOR AND ak.STATUS = 1) AS C_ASKEP_WAIT,
+                ((SELECT COUNT(*) FROM `layanan`.`order_lab` ol WHERE ol.KUNJUNGAN = k.NOMOR AND ol.STATUS != 0) + (SELECT COUNT(*) FROM `layanan`.`order_rad` orad WHERE orad.KUNJUNGAN = k.NOMOR AND orad.STATUS != 0)) AS C_PENUNJANG_TOTAL,
+                ((SELECT COUNT(*) FROM `layanan`.`order_lab` ol LEFT JOIN `pendaftaran`.`kunjungan` kl ON kl.REF = ol.NOMOR AND kl.STATUS != 0 WHERE ol.KUNJUNGAN = k.NOMOR AND ol.STATUS != 0 AND (ol.STATUS = 1 OR kl.NOMOR IS NULL OR kl.STATUS = 1)) + (SELECT COUNT(*) FROM `layanan`.`order_rad` orad LEFT JOIN `pendaftaran`.`kunjungan` kr ON kr.REF = orad.NOMOR AND kr.STATUS != 0 WHERE orad.KUNJUNGAN = k.NOMOR AND orad.STATUS != 0 AND (orad.STATUS = 1 OR kr.NOMOR IS NULL OR kr.STATUS = 1))) AS C_PENUNJANG_PENDING,
+                (SELECT COUNT(*) FROM `layanan`.`order_resep` ores WHERE ores.KUNJUNGAN = k.NOMOR AND ores.STATUS NOT IN (0, 3)) AS C_RESEP_TOTAL,
+                (SELECT COUNT(*) FROM `layanan`.`order_resep` ores LEFT JOIN `pendaftaran`.`kunjungan` kf ON kf.REF = ores.NOMOR AND kf.STATUS != 0 LEFT JOIN `layanan`.`telaah_awal_resep` ta ON ta.RESEP = kf.NOMOR AND ta.JENIS = 2 AND ta.STATUS = 1 WHERE ores.KUNJUNGAN = k.NOMOR AND ores.STATUS NOT IN (0, 3) AND (ores.STATUS = 1 OR kf.NOMOR IS NULL OR kf.STATUS = 1 OR ta.RESEP IS NULL)) AS C_RESEP_PENDING,
+                (SELECT COUNT(*) FROM `layanan`.`o2` o2 WHERE o2.KUNJUNGAN = k.NOMOR AND o2.STATUS != 0) AS C_O2_TOTAL,
+                (SELECT COUNT(*) FROM `layanan`.`o2` o2 WHERE o2.KUNJUNGAN = k.NOMOR AND o2.STATUS != 0 AND o2.LEPAS IS NULL) AS C_O2_OPEN,
                 (SELECT COUNT(*) FROM `medicalrecord`.`rekonsiliasi_discharge` rk WHERE (rk.PENDAFTARAN = k.NOPEN OR rk.KUNJUNGAN = k.NOMOR) AND rk.STATUS = 1) AS C_REKONSILIASI
             FROM `pendaftaran`.`kunjungan` k
             JOIN `pendaftaran`.`pendaftaran` p ON p.NOMOR = k.NOPEN AND p.STATUS != 0

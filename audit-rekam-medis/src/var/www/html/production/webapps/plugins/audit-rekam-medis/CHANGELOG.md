@@ -1,5 +1,12 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123102] - 2026-12-31
+### Added
+- Mengaktifkan evaluasi CPPT untuk IGD (`CPPT IGD`) dan Rawat Jalan (`CPPT Rajal`) selain Rawat Inap.
+- Menambahkan checklist `ASKEP` (Asuhan Keperawatan) beserta deteksi status menunggu verifikasi (`STATUS = 1`).
+- Memperluas checklist `EDUKASI` untuk semua jenis pelayanan (`edukasi_pasien_keluarga`, `edukasi_emergency`, `edukasi_end_of_life`).
+- Menambahkan checklist kondisional `PENUNJANG` (order Lab/Rad hingga final hasil), `RESEP` (order e-resep hingga telaah akhir diserahkan), `INFORMED_CONSENT` (persetujuan tindakan dokter / transfusi), dan `OKSIGEN` (pemakaian O2 dari `layanan.o2`).
+
 ## [1.0.0-26123101] - 2026-12-31
 ### Changed
 - Mengecilkan ukuran font input & label toolbar filter ke `11.5px` (tombol `12px`), tinggi `32px`, padding `4px 8px`, serta lebar trigger `24px` agar teks tanggal, dropdown, dan pencarian terbaca utuh tanpa terpotong.
