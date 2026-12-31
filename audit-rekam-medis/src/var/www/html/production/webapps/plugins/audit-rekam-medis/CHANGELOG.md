@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-26123101] - 2026-12-31
+### Changed
+- Mengecilkan ukuran font input & label toolbar filter ke `11.5px` (tombol `12px`), tinggi `32px`, padding `4px 8px`, serta lebar trigger `24px` agar teks tanggal, dropdown, dan pencarian terbaca utuh tanpa terpotong.
+
 ## [1.0.0-26123011] - 2026-12-30
 ### Fixed
 - Memperbaiki warna baris terpilih pada grid Daftar Pasien Audit dengan latar biru lembut (`#dbeafe`) beserta garis aksen kiri biru (`#2563eb`) agar kontras dan tidak tertimpa aturan `.arm-workspace .x-grid-item`.
