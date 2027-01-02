@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-27010205] - 2027-01-02
+### Fixed
+- Mewajibkan seluruh catatan CPPT aktif (`STATUS = 1`) pada kunjungan memiliki `VERIFIKASI != 0` agar berstatus Lengkap (menghapus pengecualian `TENAGA_MEDIS = DPJP` dan mencegah CPPT yang belum diverifikasi lolos menjadi Lengkap).
+
 ## [1.0.0-27010204] - 2027-01-02
 ### Changed
 - Menghilangkan badge status SLA dan `IHS OK` pada kolom `Pasien` di tabel Daftar Pasien Audit sebelah kiri agar tampilan baris lebih ringkas (status SLA dan IHS tetap ditampilkan di header detail kanan, KPI card atas, dan filter).

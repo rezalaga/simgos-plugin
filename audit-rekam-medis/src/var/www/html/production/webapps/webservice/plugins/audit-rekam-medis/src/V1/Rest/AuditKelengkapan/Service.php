@@ -185,7 +185,7 @@ class Service extends DBService
                     OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_tumor` ptum WHERE ptum.KUNJUNGAN = k.NOMOR AND ptum.STATUS != 0)
                 THEN 1 ELSE 0 END) AS C_PENILAIAN,
                 (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1) AS C_CPPT,
-                (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1 AND (cppt.TENAGA_MEDIS = COALESCE(NULLIF(k.DPJP, 0), tp.DOKTER) OR cppt.VERIFIKASI = 1)) AS C_CPPT_DPJP,
+                (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1 AND (cppt.VERIFIKASI IS NULL OR cppt.VERIFIKASI = 0)) AS C_CPPT_UNVERIF,
                 (SELECT COUNT(*) FROM `medicalrecord`.`triage` tri WHERE (tri.KUNJUNGAN = k.NOMOR OR tri.NOPEN = k.NOPEN) AND tri.STATUS != 0) AS C_TRIAGE,
                 (SELECT COUNT(*) FROM `medicalrecord`.`operasi` op WHERE op.KUNJUNGAN = k.NOMOR AND op.STATUS = 1) AS C_OPERASI,
                 (SELECT COUNT(*) FROM `medicalrecord`.`surgical_safety_checklist_signin` ssc WHERE ssc.KUNJUNGAN = k.NOMOR AND ssc.STATUS = 1) AS C_SSC,
@@ -390,23 +390,24 @@ class Service extends DBService
         $totalBobotWajib += 10;
         if ($rencanaTerisi) $totalBobotTerisi += 10;
 
-        // 5. CPPT & VERIFIKASI DPJP (Rajal, IGD, dan Rawat Inap)
+        // 5. CPPT & VERIFIKASI (Rajal, IGD, dan Rawat Inap)
         if ($jk === 1 || $jk === 2 || $jk === 3) {
             $cpptTerisi = (int) $row['C_CPPT'] > 0;
-            $cpptDpjpTerisi = (int) $row['C_CPPT_DPJP'] > 0;
+            $cpptUnverif = isset($row['C_CPPT_UNVERIF']) ? (int) $row['C_CPPT_UNVERIF'] : 0;
+            $cpptAllVerified = $cpptTerisi && $cpptUnverif === 0;
             $cpptNama = $jk === 1 ? 'CPPT Rajal' : ($jk === 2 ? 'CPPT IGD' : 'CPPT');
             $docsStatus['CPPT'] = [
                 'kode' => 'CPPT',
                 'nama' => $cpptNama,
-                'status' => $cpptDpjpTerisi ? 1 : ($cpptTerisi ? 2 : 0),
+                'status' => $cpptAllVerified ? 1 : ($cpptTerisi ? 2 : 0),
                 'xtype' => 'rekammedis-cppt-workspace'
             ];
             $totalBobotWajib += 15;
-            if ($cpptDpjpTerisi) {
+            if ($cpptAllVerified) {
                 $totalBobotTerisi += 15;
             } elseif ($cpptTerisi) {
                 $totalBobotTerisi += 8;
-                $anomaliList[] = 'Terdapat ' . $cpptNama . ' masuk tetapi belum diverifikasi/diisi oleh DPJP.';
+                $anomaliList[] = 'Terdapat ' . $cpptUnverif . ' ' . $cpptNama . ' yang belum diverifikasi.';
             } else {
                 if ($jk === 3 && $durasiJam >= 24) {
                     $anomaliList[] = 'Pasien dirawat inap lebih dari 24 jam tanpa ada CPPT harian DPJP.';
@@ -714,7 +715,7 @@ class Service extends DBService
                     OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_tumor` ptum WHERE ptum.KUNJUNGAN = k.NOMOR AND ptum.STATUS != 0)
                 THEN 1 ELSE 0 END) AS C_PENILAIAN,
                 (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1) AS C_CPPT,
-                (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1 AND (cppt.TENAGA_MEDIS = COALESCE(NULLIF(k.DPJP, 0), tp.DOKTER) OR cppt.VERIFIKASI = 1)) AS C_CPPT_DPJP,
+                (SELECT COUNT(*) FROM `medicalrecord`.`cppt` cppt WHERE cppt.KUNJUNGAN = k.NOMOR AND cppt.STATUS = 1 AND (cppt.VERIFIKASI IS NULL OR cppt.VERIFIKASI = 0)) AS C_CPPT_UNVERIF,
                 (SELECT COUNT(*) FROM `medicalrecord`.`triage` tri WHERE (tri.KUNJUNGAN = k.NOMOR OR tri.NOPEN = k.NOPEN) AND tri.STATUS != 0) AS C_TRIAGE,
                 (SELECT COUNT(*) FROM `medicalrecord`.`operasi` op WHERE op.KUNJUNGAN = k.NOMOR AND op.STATUS = 1) AS C_OPERASI,
                 (SELECT COUNT(*) FROM `medicalrecord`.`surgical_safety_checklist_signin` ssc WHERE ssc.KUNJUNGAN = k.NOMOR AND ssc.STATUS = 1) AS C_SSC,
