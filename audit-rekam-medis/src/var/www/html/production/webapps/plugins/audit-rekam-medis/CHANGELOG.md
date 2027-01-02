@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-27010208] - 2027-01-02
+### Changed
+- Mengecualikan kunjungan hasil konsul (`pendaftaran.konsul`) dari daftar pasien audit di semua filter pelayanan tanpa memengaruhi kunjungan mutasi Rawat Inap.
+
 ## [1.0.0-27010207] - 2027-01-02
 ### Fixed
 - Resume Medis kini langsung berstatus Lengkap apabila sudah di-TTE oleh DPJP di `laporan.request_report` (`C_RESUME_TTE_DPJP > 0`), meskipun form `medicalrecord.resume` belum tersimpan terpisah.

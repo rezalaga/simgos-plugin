@@ -77,7 +77,12 @@ class Service extends DBService
         if (strlen($tglAwal) == 10) $tglAwal .= ' 00:00:00';
         if (strlen($tglAkhir) == 10) $tglAkhir .= ' 23:59:59';
 
-        $whereClauses = ["k.STATUS != 0", "k.MASUK >= '$tglAwal'", "k.MASUK <= '$tglAkhir'"];
+        $whereClauses = [
+            "k.STATUS != 0",
+            "k.MASUK >= '$tglAwal'",
+            "k.MASUK <= '$tglAkhir'",
+            "(k.REF IS NULL OR NOT EXISTS (SELECT 1 FROM `pendaftaran`.`konsul` kon WHERE kon.NOMOR = k.REF))"
+        ];
 
         $igdLanjutRanapExpr = "(
             EXISTS (SELECT 1 FROM `layanan`.`pasien_pulang` pp WHERE pp.KUNJUNGAN = k.NOMOR AND pp.STATUS != 0 AND pp.CARA = 8)
