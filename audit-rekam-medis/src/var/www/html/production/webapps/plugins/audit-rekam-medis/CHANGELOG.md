@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-27010204] - 2027-01-02
+### Changed
+- Menghilangkan badge status SLA dan `IHS OK` pada kolom `Pasien` di tabel Daftar Pasien Audit sebelah kiri agar tampilan baris lebih ringkas (status SLA dan IHS tetap ditampilkan di header detail kanan, KPI card atas, dan filter).
+
 ## [1.0.0-27010203] - 2027-01-02
 ### Added
 - Menambahkan komponen audit wajib `Rencana Tindakan` (`RENCANA_TERAPI` dari `medicalrecord.rencana_terapi`) sehingga 5 komponen wajib DPJP (Anamnesis, Hasil Pemeriksaan, Diagnosis, Rencana Tindakan, Resume Medis) tercakup penuh.
