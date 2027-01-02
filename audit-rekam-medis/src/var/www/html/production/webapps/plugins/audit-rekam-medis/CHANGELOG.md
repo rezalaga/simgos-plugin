@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-27010202] - 2027-01-02
+### Changed
+- Menampilkan badge keterangan SLA SATUSEHAT (`Patuh SLA`, `Sisa Xj`, `Lewat SLA (+Xj)`, `Belum Pulang`) dan penanda `IHS OK` di bawah informasi RM tiap pasien pada tabel Daftar Pasien Audit kiri.
+
 ## [1.0.0-27010201] - 2027-01-02
 ### Added
 - Monitoring SLA Pengiriman RME SATUSEHAT (`1x24 jam` setelah pulang untuk Rawat Jalan/IGD/HD, `2x24 jam` setelah pulang untuk Rawat Inap) yang mensyaratkan kelengkapan RME `100%` (0 anomali) dan Encounter ID SATUSEHAT (`kemkes-ihs.encounter`).

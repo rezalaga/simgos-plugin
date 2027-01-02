@@ -1453,21 +1453,24 @@ Ext.define("auditrekammedis.Workspace", {
                             var jk = rec.get("JENIS_KELAMIN") || "-";
                             var umur = rec.get("UMUR") || 0;
                             var anomali = rec.get("JUMLAH_ANOMALI") || 0;
-                            var slaStatus = rec.get("SLA_STATUS") || "";
+                            var slaLabel = rec.get("SLA_LABEL") || "-";
+                            var slaLevel = rec.get("SLA_LEVEL") || "info";
+                            var slaIkon = slaLevel === "ok" ? "checkc" : (slaLevel === "danger" ? "warn" : "clock");
+                            var ihsOk = rec.get("IHS_TERKIRIM") === 1;
                             var anomaliBadge = "";
                             if (anomali > 0) {
-                                anomaliBadge += ' <span title="' + anomali + ' Catatan Anomali Rekam Medis" style="vertical-align: middle;">' +
+                                anomaliBadge = ' <span title="' + anomali + ' Catatan Anomali Rekam Medis" style="vertical-align: middle;">' +
                                                auditrekammedis.Sgkit.badge(String(anomali), "danger", "warn", "arm-badge--compact") +
                                                '</span>';
                             }
-                            if (slaStatus === "LEWAT_SLA") {
-                                anomaliBadge += ' <span title="' + Ext.String.htmlEncode(rec.get("SLA_LABEL") || "Lewat SLA SATUSEHAT") + '" style="vertical-align: middle;">' +
-                                               auditrekammedis.Sgkit.badge("SLA!", "danger", "clock", "arm-badge--compact") +
-                                               '</span>';
-                            }
+                            var slaBadge = '<div style="margin-top: 3px; display: flex; gap: 4px; flex-wrap: wrap;">' +
+                                           auditrekammedis.Sgkit.badge(slaLabel, slaLevel, slaIkon, "arm-badge--compact") +
+                                           (ihsOk ? auditrekammedis.Sgkit.badge("IHS OK", "ok", "checkc", "arm-badge--compact") : "") +
+                                           '</div>';
                             return '<div style="line-height: 1.35;">' +
                                    '  <b style="color: #0f172a; font-size: 13px;">' + nm + '</b>' + anomaliBadge + '<br>' +
                                    '  <span style="color: #64748b; font-size: 11px;">RM: <b style="color: #1e40af;">' + val + '</b> | ' + jk + ' (' + umur + ' th)</span>' +
+                                   slaBadge +
                                    '</div>';
                         }
                     },
