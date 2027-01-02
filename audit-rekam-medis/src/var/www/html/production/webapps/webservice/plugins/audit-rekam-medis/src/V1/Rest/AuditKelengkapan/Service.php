@@ -157,6 +157,9 @@ class Service extends DBService
                 TIMESTAMPDIFF(HOUR, k.MASUK, IFNULL(k.KELUAR, NOW())) AS DURASI_RAWAT_JAM,
                 IFNULL(bk.STATUS, 1) AS STATUS_KELENGKAPAN_BERKAS,
                 IFNULL(CAST(JSON_UNQUOTE(JSON_EXTRACT(grp.DATA, '$.verifikasiRM')) AS UNSIGNED), 0) AS STATUS_VERIFIKASI_RM,
+                enc.id AS IHS_ENCOUNTER_ID,
+                enc.sendDate AS IHS_SEND_DATE,
+                TIMESTAMPDIFF(HOUR, k.KELUAR, NOW()) AS JAM_SEJAK_KELUAR,
                 -- Pengecekan Dokumen
                 (SELECT COUNT(*) FROM `medicalrecord`.`resume` res WHERE res.NOPEN = k.NOPEN AND res.STATUS = 1) AS C_RESUME,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1) AS C_DIAGNOSA,
@@ -212,6 +215,7 @@ class Service extends DBService
             LEFT JOIN `master`.`pegawai` peg ON peg.NIP = dok.NIP
             LEFT JOIN `berkas_klaim`.`kelengkapan` bk ON bk.NOPEN = k.NOPEN
             LEFT JOIN `inacbg`.`grouping` grp ON grp.NOPEN = k.NOPEN
+            LEFT JOIN `kemkes-ihs`.`encounter` enc ON enc.refId = k.NOPEN
             WHERE $whereSql
             ORDER BY k.MASUK DESC
         ";
@@ -226,6 +230,9 @@ class Service extends DBService
         $totalPersentase = 0;
         $countLengkap = 0;
         $countAnomali = 0;
+        $countLewatSla = 0;
+        $countPatuhSla = 0;
+        $countBelumIhs = 0;
 
         foreach ($rawRecords as $row) {
             $evaluated = $this->evaluatePatientAudit($row, $rules);
@@ -240,6 +247,12 @@ class Service extends DBService
             if ($statusFilter === 'ANOMALI' && $evaluated['JUMLAH_ANOMALI'] == 0) {
                 continue;
             }
+            if ($statusFilter === 'LEWAT_SLA' && $evaluated['SLA_STATUS'] !== 'LEWAT_SLA') {
+                continue;
+            }
+            if ($statusFilter === 'BELUM_IHS' && $evaluated['IHS_TERKIRIM'] == 1) {
+                continue;
+            }
 
             $totalPasien++;
             $totalPersentase += $evaluated['PERSENTASE'];
@@ -248,6 +261,14 @@ class Service extends DBService
             }
             if ($evaluated['JUMLAH_ANOMALI'] > 0) {
                 $countAnomali++;
+            }
+            if ($evaluated['SLA_STATUS'] === 'LEWAT_SLA') {
+                $countLewatSla++;
+            } elseif ($evaluated['SLA_STATUS'] === 'PATUH') {
+                $countPatuhSla++;
+            }
+            if ($evaluated['IHS_TERKIRIM'] == 0) {
+                $countBelumIhs++;
             }
 
             $processedList[] = $evaluated;
@@ -265,7 +286,10 @@ class Service extends DBService
                 'rata_persentase' => $avgPersentase,
                 'jumlah_lengkap' => $countLengkap,
                 'jumlah_anomali' => $countAnomali,
-                'jumlah_belum_lengkap' => ($totalPasien - $countLengkap)
+                'jumlah_belum_lengkap' => ($totalPasien - $countLengkap),
+                'jumlah_lewat_sla' => $countLewatSla,
+                'jumlah_patuh_sla' => $countPatuhSla,
+                'jumlah_belum_ihs' => $countBelumIhs
             ]
         ];
     }
@@ -544,6 +568,34 @@ class Service extends DBService
         $persentase = $totalBobotWajib > 0 ? round(($totalBobotTerisi / $totalBobotWajib) * 100) : 100;
         if ($persentase > 100) $persentase = 100;
 
+        // Evaluasi SLA Pengiriman RME SATUSEHAT (24 jam setelah pulang untuk Rajal/IGD/HD, 48 jam setelah pulang untuk Ranap)
+        $slaLimitJam = ($jk === 3) ? 48 : 24;
+        $sudahKeluar = !empty($row['KELUAR']);
+        $jamSejakKeluar = isset($row['JAM_SEJAK_KELUAR']) && $row['JAM_SEJAK_KELUAR'] !== null ? (int) $row['JAM_SEJAK_KELUAR'] : null;
+        $ihsId = isset($row['IHS_ENCOUNTER_ID']) ? trim((string) $row['IHS_ENCOUNTER_ID']) : '';
+        $ihsTerkirim = ($ihsId !== '') ? 1 : 0;
+        $rmeLengkap = ($persentase >= 100 && count($anomaliList) === 0);
+
+        if ($rmeLengkap && $ihsTerkirim === 1) {
+            $slaStatus = 'PATUH';
+            $slaLevel = 'ok';
+            $slaLabel = 'Patuh SLA';
+        } elseif (!$sudahKeluar) {
+            $slaStatus = 'BELUM_PULANG';
+            $slaLevel = 'info';
+            $slaLabel = 'Belum Pulang (SLA ' . $slaLimitJam . 'j)';
+        } elseif ($jamSejakKeluar !== null && $jamSejakKeluar > $slaLimitJam) {
+            $lewat = $jamSejakKeluar - $slaLimitJam;
+            $slaStatus = 'LEWAT_SLA';
+            $slaLevel = 'danger';
+            $slaLabel = 'Lewat SLA (+' . $lewat . 'j)';
+        } else {
+            $sisa = max(0, $slaLimitJam - (int) $jamSejakKeluar);
+            $slaStatus = ($sisa <= 6) ? 'MENDEKATI_SLA' : 'DALAM_SLA';
+            $slaLevel = 'warn';
+            $slaLabel = 'Sisa ' . $sisa . 'j (Target ' . $slaLimitJam . 'j)';
+        }
+
         return [
             'KUNJUNGAN' => $row['KUNJUNGAN'],
             'NOPEN' => $row['NOPEN'],
@@ -567,7 +619,14 @@ class Service extends DBService
             'JUMLAH_ANOMALI' => count($anomaliList),
             'STATUS_VERIFIKASI_RM' => isset($row['STATUS_VERIFIKASI_RM']) ? (int) $row['STATUS_VERIFIKASI_RM'] : 0,
             'STATUS_KELENGKAPAN_BERKAS' => isset($row['STATUS_KELENGKAPAN_BERKAS']) ? (int) $row['STATUS_KELENGKAPAN_BERKAS'] : 1,
-            'STATUS_LABEL' => ($persentase >= 100 && count($anomaliList) == 0) ? 'LENGKAP' : (count($anomaliList) > 0 ? 'ANOMALI' : 'BELUM LENGKAP')
+            'STATUS_LABEL' => ($persentase >= 100 && count($anomaliList) == 0) ? 'LENGKAP' : (count($anomaliList) > 0 ? 'ANOMALI' : 'BELUM LENGKAP'),
+            'IHS_TERKIRIM' => $ihsTerkirim,
+            'IHS_ENCOUNTER_ID' => $ihsId,
+            'IHS_SEND_DATE' => isset($row['IHS_SEND_DATE']) ? $row['IHS_SEND_DATE'] : null,
+            'SLA_LIMIT_JAM' => $slaLimitJam,
+            'SLA_STATUS' => $slaStatus,
+            'SLA_LEVEL' => $slaLevel,
+            'SLA_LABEL' => $slaLabel
         ];
     }
 
@@ -598,6 +657,9 @@ class Service extends DBService
                 TIMESTAMPDIFF(HOUR, k.MASUK, IFNULL(k.KELUAR, NOW())) AS DURASI_RAWAT_JAM,
                 IFNULL(bk.STATUS, 1) AS STATUS_KELENGKAPAN_BERKAS,
                 IFNULL(CAST(JSON_UNQUOTE(JSON_EXTRACT(grp.DATA, '$.verifikasiRM')) AS UNSIGNED), 0) AS STATUS_VERIFIKASI_RM,
+                enc.id AS IHS_ENCOUNTER_ID,
+                enc.sendDate AS IHS_SEND_DATE,
+                TIMESTAMPDIFF(HOUR, k.KELUAR, NOW()) AS JAM_SEJAK_KELUAR,
                 (SELECT COUNT(*) FROM `medicalrecord`.`resume` res WHERE res.NOPEN = k.NOPEN AND res.STATUS = 1) AS C_RESUME,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1) AS C_DIAGNOSA,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1 AND diag.KODE != '-' AND diag.KODE != '') AS C_DIAGNOSA_ICD,
@@ -652,6 +714,7 @@ class Service extends DBService
             LEFT JOIN `master`.`pegawai` peg ON peg.NIP = dok.NIP
             LEFT JOIN `berkas_klaim`.`kelengkapan` bk ON bk.NOPEN = k.NOPEN
             LEFT JOIN `inacbg`.`grouping` grp ON grp.NOPEN = k.NOPEN
+            LEFT JOIN `kemkes-ihs`.`encounter` enc ON enc.refId = k.NOPEN
             WHERE k.NOMOR = '$cleanKjgn'
             LIMIT 1
         ";

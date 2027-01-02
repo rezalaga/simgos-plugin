@@ -82,7 +82,14 @@ Ext.define("auditrekammedis.audit.Model", {
         { name: "JUMLAH_ANOMALI", type: "int" },
         { name: "STATUS_VERIFIKASI_RM", type: "int", defaultValue: 0 },
         { name: "STATUS_KELENGKAPAN_BERKAS", type: "int", defaultValue: 1 },
-        { name: "STATUS_LABEL", type: "string" }
+        { name: "STATUS_LABEL", type: "string" },
+        { name: "IHS_TERKIRIM", type: "int", defaultValue: 0 },
+        { name: "IHS_ENCOUNTER_ID", type: "string" },
+        { name: "IHS_SEND_DATE", type: "string" },
+        { name: "SLA_LIMIT_JAM", type: "int", defaultValue: 24 },
+        { name: "SLA_STATUS", type: "string" },
+        { name: "SLA_LEVEL", type: "string" },
+        { name: "SLA_LABEL", type: "string" }
     ],
     idProperty: "KUNJUNGAN"
 });
@@ -221,7 +228,8 @@ Ext.define("auditrekammedis.WorkspaceController", {
         var cardTotal = view.down("#card-total-pasien"),
             cardPersen = view.down("#card-rata-persen"),
             cardLengkap = view.down("#card-jumlah-lengkap"),
-            cardAnomali = view.down("#card-jumlah-anomali");
+            cardAnomali = view.down("#card-jumlah-anomali"),
+            cardSla = view.down("#card-sla-satusehat");
 
         if (cardTotal) {
             cardTotal.setHtml(
@@ -267,6 +275,22 @@ Ext.define("auditrekammedis.WorkspaceController", {
                 '    <div class="satusehat-kpi-label">TERDETEKSI ANOMALI</div>' +
                 '    <div class="satusehat-kpi-value">' + (summary.jumlah_anomali || 0) + '</div>' +
                 '    <div class="satusehat-kpi-description">Perlu Perhatian Petugas RM</div>' +
+                '  </div>' +
+                '</div>'
+            );
+        }
+        if (cardSla) {
+            var lewatSla = summary.jumlah_lewat_sla || 0;
+            var patuhSla = summary.jumlah_patuh_sla || 0;
+            var belumIhs = summary.jumlah_belum_ihs || 0;
+            var slaTone = lewatSla > 0 ? "satusehat-tone-danger" : "satusehat-tone-success";
+            cardSla.setHtml(
+                '<div class="satusehat-kpi-card-content ' + slaTone + '">' +
+                '  <div class="satusehat-kpi-icon"><i class="x-fa fa-clock-o"></i></div>' +
+                '  <div class="satusehat-kpi-copy">' +
+                '    <div class="satusehat-kpi-label">LEWAT SLA SATUSEHAT</div>' +
+                '    <div class="satusehat-kpi-value">' + lewatSla + '</div>' +
+                '    <div class="satusehat-kpi-description">Patuh: ' + patuhSla + ' | Belum IHS: ' + belumIhs + '</div>' +
                 '  </div>' +
                 '</div>'
             );
@@ -762,6 +786,15 @@ onSelectPatient: function(record) {
         var bLevel = statusBerkas === 2 ? "ok" : "danger";
         var bIkon = statusBerkas === 2 ? "checkc" : "warn";
 
+        var ihsTerkirim = rec.get("IHS_TERKIRIM") === 1;
+        var ihsLabel = ihsTerkirim ? "Terkirim" : "Belum Kirim";
+        var ihsLevel = ihsTerkirim ? "ok" : "danger";
+        var ihsIkon = ihsTerkirim ? "checkc" : "warn";
+
+        var slaLabel = rec.get("SLA_LABEL") || "-";
+        var slaLevel = rec.get("SLA_LEVEL") || "info";
+        var slaIkon = slaLevel === "ok" ? "checkc" : (slaLevel === "danger" ? "warn" : "clock");
+
         var infoKeluar = keluar ? ' <span style="color:#94a3b8; margin: 0 3px;">|</span> <span class="audit-meta-lbl">Keluar:</span> <b>' + keluar + '</b>' : '';
         var titleKeluar = keluar ? ' | Keluar: ' + keluar : '';
 
@@ -800,6 +833,13 @@ onSelectPatient: function(record) {
                 '      <div class="audit-status-item">' +
                 '        <span style="color:#16a34a; display:inline-flex; align-items:center;">' + auditrekammedis.Sgkit.ikon("file") + '</span> Berkas:' +
                 '        ' + auditrekammedis.Sgkit.badge(bText, bLevel, bIkon, "arm-badge--compact") +
+                '      </div>' +
+                '      <div class="audit-status-item">' +
+                '        IHS:' +
+                '        ' + auditrekammedis.Sgkit.badge(ihsLabel, ihsLevel, ihsIkon, "arm-badge--compact") +
+                '      </div>' +
+                '      <div class="audit-status-item">' +
+                '        ' + auditrekammedis.Sgkit.badge(slaLabel, slaLevel, slaIkon, "arm-badge--compact") +
                 '      </div>' +
                 '    </div>' +
                 '    <div class="audit-status-btns">' +
@@ -1152,13 +1192,26 @@ Ext.define("auditrekammedis.Workspace", {
                                 xtype: "component",
                                 itemId: "card-jumlah-anomali",
                                 cls: "satusehat-kpi-card",
-                                margin: "0 0 0 0",
                                 html: '<div class="satusehat-kpi-card-content satusehat-tone-danger">' +
                                       '  <div class="satusehat-kpi-icon"><i class="x-fa fa-exclamation-triangle"></i></div>' +
                                       '  <div class="satusehat-kpi-copy">' +
                                       '    <div class="satusehat-kpi-label">TERDETEKSI ANOMALI</div>' +
                                       '    <div class="satusehat-kpi-value">0</div>' +
                                       '    <div class="satusehat-kpi-description">Perlu Perhatian Petugas RM</div>' +
+                                      '  </div>' +
+                                      '</div>'
+                            },
+                            {
+                                xtype: "component",
+                                itemId: "card-sla-satusehat",
+                                cls: "satusehat-kpi-card",
+                                margin: "0 0 0 0",
+                                html: '<div class="satusehat-kpi-card-content satusehat-tone-success">' +
+                                      '  <div class="satusehat-kpi-icon"><i class="x-fa fa-clock-o"></i></div>' +
+                                      '  <div class="satusehat-kpi-copy">' +
+                                      '    <div class="satusehat-kpi-label">LEWAT SLA SATUSEHAT</div>' +
+                                      '    <div class="satusehat-kpi-value">0</div>' +
+                                      '    <div class="satusehat-kpi-description">1x24j Rajal | 2x24j Ranap</div>' +
                                       '  </div>' +
                                       '</div>'
                             }
@@ -1325,7 +1378,9 @@ Ext.define("auditrekammedis.Workspace", {
                                     ["ALL", "Semua Status"],
                                     ["BELUM_LENGKAP", "Belum Lengkap (<100%)"],
                                     ["ANOMALI", "Anomali Data"],
-                                    ["LENGKAP", "Lengkap (100%)"]
+                                    ["LENGKAP", "Lengkap (100%)"],
+                                    ["LEWAT_SLA", "Lewat SLA SATUSEHAT"],
+                                    ["BELUM_IHS", "Belum Terkirim IHS"]
                                 ],
                                 value: "ALL",
                                 editable: false,
@@ -1398,10 +1453,16 @@ Ext.define("auditrekammedis.Workspace", {
                             var jk = rec.get("JENIS_KELAMIN") || "-";
                             var umur = rec.get("UMUR") || 0;
                             var anomali = rec.get("JUMLAH_ANOMALI") || 0;
+                            var slaStatus = rec.get("SLA_STATUS") || "";
                             var anomaliBadge = "";
                             if (anomali > 0) {
-                                anomaliBadge = ' <span title="' + anomali + ' Catatan Anomali Rekam Medis" style="vertical-align: middle;">' +
+                                anomaliBadge += ' <span title="' + anomali + ' Catatan Anomali Rekam Medis" style="vertical-align: middle;">' +
                                                auditrekammedis.Sgkit.badge(String(anomali), "danger", "warn", "arm-badge--compact") +
+                                               '</span>';
+                            }
+                            if (slaStatus === "LEWAT_SLA") {
+                                anomaliBadge += ' <span title="' + Ext.String.htmlEncode(rec.get("SLA_LABEL") || "Lewat SLA SATUSEHAT") + '" style="vertical-align: middle;">' +
+                                               auditrekammedis.Sgkit.badge("SLA!", "danger", "clock", "arm-badge--compact") +
                                                '</span>';
                             }
                             return '<div style="line-height: 1.35;">' +

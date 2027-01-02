@@ -1,5 +1,12 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-27010201] - 2027-01-02
+### Added
+- Monitoring SLA Pengiriman RME SATUSEHAT (`1x24 jam` setelah pulang untuk Rawat Jalan/IGD/HD, `2x24 jam` setelah pulang untuk Rawat Inap) yang mensyaratkan kelengkapan RME `100%` (0 anomali) dan Encounter ID SATUSEHAT (`kemkes-ihs.encounter`).
+- KPI Card ke-5 `LEWAT SLA SATUSEHAT` pada dashboard atas beserta jumlah Patuh SLA dan Belum Terkirim IHS.
+- Filter baru `Lewat SLA SATUSEHAT` (`LEWAT_SLA`) dan `Belum Terkirim IHS` (`BELUM_IHS`) pada dropdown Status Audit.
+- Indikator badge status IHS & SLA pada header detail pasien serta penanda `SLA!` di daftar pasien kiri untuk kasus lewat batas waktu.
+
 ## [1.0.0-26123102] - 2026-12-31
 ### Added
 - Mengaktifkan evaluasi CPPT untuk IGD (`CPPT IGD`) dan Rawat Jalan (`CPPT Rajal`) selain Rawat Inap.
