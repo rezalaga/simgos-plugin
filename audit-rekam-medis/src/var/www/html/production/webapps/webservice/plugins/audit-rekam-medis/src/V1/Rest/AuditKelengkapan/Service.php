@@ -312,10 +312,10 @@ class Service extends DBService
         $docsStatus = [];
         $anomaliList = [];
 
-        // 1. RESUME MEDIS (Wajib dibuat & di-TTE oleh DPJP)
+        // 1. RESUME MEDIS (Lengkap apabila sudah di-TTE oleh DPJP)
         $resumeTerisi = (int) $row['C_RESUME'] > 0;
         $resumeTteDpjp = isset($row['C_RESUME_TTE_DPJP']) && (int) $row['C_RESUME_TTE_DPJP'] > 0;
-        $resumeLengkap = $resumeTerisi && $resumeTteDpjp;
+        $resumeLengkap = $resumeTteDpjp;
         $docsStatus['RESUME'] = [
             'kode' => 'RESUME',
             'nama' => 'Resume Medis',
