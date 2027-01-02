@@ -163,6 +163,7 @@ class Service extends DBService
                 TIMESTAMPDIFF(HOUR, k.KELUAR, enc.sendDate) AS JAM_KIRIM_IHS,
                 -- Pengecekan Dokumen
                 (SELECT COUNT(*) FROM `medicalrecord`.`resume` res WHERE res.NOPEN = k.NOPEN AND res.STATUS = 1) AS C_RESUME,
+                (SELECT COUNT(*) FROM `laporan`.`request_report` rr JOIN `aplikasi`.`pengguna` pg ON pg.ID = rr.TTD_OLEH WHERE rr.DOCUMENT_DIRECTORY_ID = 2 AND rr.REF_ID = k.NOPEN AND rr.STATUS = 2 AND rr.TTD_OLEH IS NOT NULL AND rr.TTD_OLEH != 0 AND pg.NIP = dok.NIP) AS C_RESUME_TTE_DPJP,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1) AS C_DIAGNOSA,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1 AND diag.KODE != '-' AND diag.KODE != '') AS C_DIAGNOSA_ICD,
                 (SELECT COUNT(*) FROM `medicalrecord`.`anamnesis` anam WHERE anam.KUNJUNGAN = k.NOMOR AND anam.STATUS = 1) AS C_ANAMNESIS,
@@ -311,18 +312,26 @@ class Service extends DBService
         $docsStatus = [];
         $anomaliList = [];
 
-        // 1. RESUME MEDIS
+        // 1. RESUME MEDIS (Wajib dibuat & di-TTE oleh DPJP)
         $resumeTerisi = (int) $row['C_RESUME'] > 0;
+        $resumeTteDpjp = isset($row['C_RESUME_TTE_DPJP']) && (int) $row['C_RESUME_TTE_DPJP'] > 0;
+        $resumeLengkap = $resumeTerisi && $resumeTteDpjp;
         $docsStatus['RESUME'] = [
             'kode' => 'RESUME',
             'nama' => 'Resume Medis',
-            'status' => $resumeTerisi ? 1 : 0,
+            'status' => $resumeLengkap ? 1 : ($resumeTerisi ? 2 : 0),
             'xtype' => 'rekammedis-resume-workspace'
         ];
         $totalBobotWajib += 20;
-        if ($resumeTerisi) $totalBobotTerisi += 20;
-        if ($isFinal && !$resumeTerisi) {
-            $anomaliList[] = 'Pasien sudah dinyatakan Keluar/Final, tetapi Resume Medis Pulang belum dibuat.';
+        if ($resumeLengkap) {
+            $totalBobotTerisi += 20;
+        } elseif ($resumeTerisi) {
+            $totalBobotTerisi += 10;
+            $anomaliList[] = 'Resume Medis sudah dibuat tetapi belum di-TTE oleh DPJP.';
+        } else {
+            if ($isFinal) {
+                $anomaliList[] = 'Pasien sudah dinyatakan Keluar/Final, tetapi Resume Medis Pulang belum dibuat.';
+            }
         }
 
         // 2. DIAGNOSA ICD-10
@@ -592,7 +601,7 @@ class Service extends DBService
         $ihsId = isset($row['IHS_ENCOUNTER_ID']) ? trim((string) $row['IHS_ENCOUNTER_ID']) : '';
         $ihsTerkirim = ($ihsId !== '') ? 1 : 0;
         $pemeriksaanTerisi = ($ttvTerisi || $penilaianTerisi);
-        $dpjpRmeLengkap = ($anamTerisi && $pemeriksaanTerisi && $diagIcdTerisi && $rencanaTerisi && $resumeTerisi);
+        $dpjpRmeLengkap = ($anamTerisi && $pemeriksaanTerisi && $diagIcdTerisi && $rencanaTerisi && $resumeLengkap);
 
         if ($dpjpRmeLengkap && $ihsTerkirim === 1) {
             if ($sudahKeluar && $jamKirimIhs !== null && $jamKirimIhs > $slaLimitJam) {
@@ -693,6 +702,7 @@ class Service extends DBService
                 TIMESTAMPDIFF(HOUR, k.KELUAR, NOW()) AS JAM_SEJAK_KELUAR,
                 TIMESTAMPDIFF(HOUR, k.KELUAR, enc.sendDate) AS JAM_KIRIM_IHS,
                 (SELECT COUNT(*) FROM `medicalrecord`.`resume` res WHERE res.NOPEN = k.NOPEN AND res.STATUS = 1) AS C_RESUME,
+                (SELECT COUNT(*) FROM `laporan`.`request_report` rr JOIN `aplikasi`.`pengguna` pg ON pg.ID = rr.TTD_OLEH WHERE rr.DOCUMENT_DIRECTORY_ID = 2 AND rr.REF_ID = k.NOPEN AND rr.STATUS = 2 AND rr.TTD_OLEH IS NOT NULL AND rr.TTD_OLEH != 0 AND pg.NIP = dok.NIP) AS C_RESUME_TTE_DPJP,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1) AS C_DIAGNOSA,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1 AND diag.KODE != '-' AND diag.KODE != '') AS C_DIAGNOSA_ICD,
                 (SELECT COUNT(*) FROM `medicalrecord`.`anamnesis` anam WHERE anam.KUNJUNGAN = k.NOMOR AND anam.STATUS = 1) AS C_ANAMNESIS,

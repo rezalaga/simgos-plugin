@@ -1,5 +1,9 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-27010206] - 2027-01-02
+### Changed
+- Resume Medis kini berstatus Lengkap hanya jika sudah dibuat (`medicalrecord.resume`) dan sudah di-TTE oleh DPJP kunjungan di `laporan.request_report` (`DOCUMENT_DIRECTORY_ID = 2`, `STATUS = 2`, `TTD_OLEH` sesuai NIP DPJP). Jika sudah dibuat tetapi belum di-TTE DPJP, status menjadi Perlu Ditinjau dan mencatat anomali.
+
 ## [1.0.0-27010205] - 2027-01-02
 ### Fixed
 - Mewajibkan seluruh catatan CPPT aktif (`STATUS = 1`) pada kunjungan memiliki `VERIFIKASI != 0` agar berstatus Lengkap (menghapus pengecualian `TENAGA_MEDIS = DPJP` dan mencegah CPPT yang belum diverifikasi lolos menjadi Lengkap).
