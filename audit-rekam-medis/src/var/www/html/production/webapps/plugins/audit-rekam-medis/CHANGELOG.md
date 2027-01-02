@@ -1,5 +1,11 @@
 # Changelog Plugin Audit Rekam Medis Elektronik (RME) SIMGoS2
 
+## [1.0.0-27010203] - 2027-01-02
+### Added
+- Menambahkan komponen audit wajib `Rencana Tindakan` (`RENCANA_TERAPI` dari `medicalrecord.rencana_terapi`) sehingga 5 komponen wajib DPJP (Anamnesis, Hasil Pemeriksaan, Diagnosis, Rencana Tindakan, Resume Medis) tercakup penuh.
+### Changed
+- Evaluasi `PATUH` SLA kini memisahkan kelengkapan 5 komponen inti DPJP dari komponen non-DPJP, memvalidasi ketepatan waktu `enc.sendDate` terhadap `k.KELUAR` (`Kirim Lewat (+Xj)` jika melewati `24j`/`48j`), serta menampilkan penyebab spesifik pada badge lewat SLA (`RME & IHS`, `RME DPJP`, atau `Belum IHS`).
+
 ## [1.0.0-27010202] - 2027-01-02
 ### Changed
 - Menampilkan badge keterangan SLA SATUSEHAT (`Patuh SLA`, `Sisa Xj`, `Lewat SLA (+Xj)`, `Belum Pulang`) dan penanda `IHS OK` di bawah informasi RM tiap pasien pada tabel Daftar Pasien Audit kiri.

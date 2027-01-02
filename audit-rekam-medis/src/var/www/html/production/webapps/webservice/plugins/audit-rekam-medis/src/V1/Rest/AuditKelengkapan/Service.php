@@ -160,12 +160,14 @@ class Service extends DBService
                 enc.id AS IHS_ENCOUNTER_ID,
                 enc.sendDate AS IHS_SEND_DATE,
                 TIMESTAMPDIFF(HOUR, k.KELUAR, NOW()) AS JAM_SEJAK_KELUAR,
+                TIMESTAMPDIFF(HOUR, k.KELUAR, enc.sendDate) AS JAM_KIRIM_IHS,
                 -- Pengecekan Dokumen
                 (SELECT COUNT(*) FROM `medicalrecord`.`resume` res WHERE res.NOPEN = k.NOPEN AND res.STATUS = 1) AS C_RESUME,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1) AS C_DIAGNOSA,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1 AND diag.KODE != '-' AND diag.KODE != '') AS C_DIAGNOSA_ICD,
                 (SELECT COUNT(*) FROM `medicalrecord`.`anamnesis` anam WHERE anam.KUNJUNGAN = k.NOMOR AND anam.STATUS = 1) AS C_ANAMNESIS,
                 (SELECT COUNT(*) FROM `medicalrecord`.`tanda_vital` ttv WHERE ttv.KUNJUNGAN = k.NOMOR AND ttv.STATUS = 1) AS C_TTV,
+                (SELECT COUNT(*) FROM `medicalrecord`.`rencana_terapi` rt WHERE rt.KUNJUNGAN = k.NOMOR AND rt.STATUS != 0) AS C_RENCANA_TERAPI,
                 (CASE WHEN
                     EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_fisik` pf WHERE pf.KUNJUNGAN = k.NOMOR AND pf.STATUS != 0)
                     OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_nyeri` pn WHERE pn.KUNJUNGAN = k.NOMOR AND pn.STATUS != 0)
@@ -377,6 +379,17 @@ class Service extends DBService
         $totalBobotWajib += 10;
         if ($penilaianTerisi) $totalBobotTerisi += 10;
 
+        // 4c. RENCANA TINDAKAN / TERAPI (Komponen Wajib DPJP)
+        $rencanaTerisi = isset($row['C_RENCANA_TERAPI']) && (int) $row['C_RENCANA_TERAPI'] > 0;
+        $docsStatus['RENCANA_TERAPI'] = [
+            'kode' => 'RENCANA_TERAPI',
+            'nama' => 'Rencana Tindakan',
+            'status' => $rencanaTerisi ? 1 : 0,
+            'xtype' => 'rekammedis-perencanaan-rencanaterapi-workspace'
+        ];
+        $totalBobotWajib += 10;
+        if ($rencanaTerisi) $totalBobotTerisi += 10;
+
         // 5. CPPT & VERIFIKASI DPJP (Rajal, IGD, dan Rawat Inap)
         if ($jk === 1 || $jk === 2 || $jk === 3) {
             $cpptTerisi = (int) $row['C_CPPT'] > 0;
@@ -568,18 +581,29 @@ class Service extends DBService
         $persentase = $totalBobotWajib > 0 ? round(($totalBobotTerisi / $totalBobotWajib) * 100) : 100;
         if ($persentase > 100) $persentase = 100;
 
-        // Evaluasi SLA Pengiriman RME SATUSEHAT (24 jam setelah pulang untuk Rajal/IGD/HD, 48 jam setelah pulang untuk Ranap)
+        // Evaluasi SLA Pengiriman RME SATUSEHAT & Kewajiban 5 Komponen DPJP
+        // (Anamnesis, Hasil Pemeriksaan, Diagnosis, Rencana Tindakan, Resume Medis)
+        // 1x24 jam setelah pelayanan selesai untuk Rajal/IGD/HD, 2x24 jam setelah pulang untuk Ranap
         $slaLimitJam = ($jk === 3) ? 48 : 24;
         $sudahKeluar = !empty($row['KELUAR']);
         $jamSejakKeluar = isset($row['JAM_SEJAK_KELUAR']) && $row['JAM_SEJAK_KELUAR'] !== null ? (int) $row['JAM_SEJAK_KELUAR'] : null;
+        $jamKirimIhs = isset($row['JAM_KIRIM_IHS']) && $row['JAM_KIRIM_IHS'] !== null ? (int) $row['JAM_KIRIM_IHS'] : null;
         $ihsId = isset($row['IHS_ENCOUNTER_ID']) ? trim((string) $row['IHS_ENCOUNTER_ID']) : '';
         $ihsTerkirim = ($ihsId !== '') ? 1 : 0;
-        $rmeLengkap = ($persentase >= 100 && count($anomaliList) === 0);
+        $pemeriksaanTerisi = ($ttvTerisi || $penilaianTerisi);
+        $dpjpRmeLengkap = ($anamTerisi && $pemeriksaanTerisi && $diagIcdTerisi && $rencanaTerisi && $resumeTerisi);
 
-        if ($rmeLengkap && $ihsTerkirim === 1) {
-            $slaStatus = 'PATUH';
-            $slaLevel = 'ok';
-            $slaLabel = 'Patuh SLA';
+        if ($dpjpRmeLengkap && $ihsTerkirim === 1) {
+            if ($sudahKeluar && $jamKirimIhs !== null && $jamKirimIhs > $slaLimitJam) {
+                $lewat = $jamKirimIhs - $slaLimitJam;
+                $slaStatus = 'LEWAT_SLA';
+                $slaLevel = 'danger';
+                $slaLabel = 'Kirim Lewat (+' . $lewat . 'j)';
+            } else {
+                $slaStatus = 'PATUH';
+                $slaLevel = 'ok';
+                $slaLabel = 'Patuh SLA';
+            }
         } elseif (!$sudahKeluar) {
             $slaStatus = 'BELUM_PULANG';
             $slaLevel = 'info';
@@ -588,7 +612,13 @@ class Service extends DBService
             $lewat = $jamSejakKeluar - $slaLimitJam;
             $slaStatus = 'LEWAT_SLA';
             $slaLevel = 'danger';
-            $slaLabel = 'Lewat SLA (+' . $lewat . 'j)';
+            if (!$dpjpRmeLengkap && $ihsTerkirim === 0) {
+                $slaLabel = 'Lewat SLA (+' . $lewat . 'j) • RME & IHS';
+            } elseif (!$dpjpRmeLengkap) {
+                $slaLabel = 'Lewat SLA (+' . $lewat . 'j) • RME DPJP';
+            } else {
+                $slaLabel = 'Lewat SLA (+' . $lewat . 'j) • Belum IHS';
+            }
         } else {
             $sisa = max(0, $slaLimitJam - (int) $jamSejakKeluar);
             $slaStatus = ($sisa <= 6) ? 'MENDEKATI_SLA' : 'DALAM_SLA';
@@ -660,11 +690,13 @@ class Service extends DBService
                 enc.id AS IHS_ENCOUNTER_ID,
                 enc.sendDate AS IHS_SEND_DATE,
                 TIMESTAMPDIFF(HOUR, k.KELUAR, NOW()) AS JAM_SEJAK_KELUAR,
+                TIMESTAMPDIFF(HOUR, k.KELUAR, enc.sendDate) AS JAM_KIRIM_IHS,
                 (SELECT COUNT(*) FROM `medicalrecord`.`resume` res WHERE res.NOPEN = k.NOPEN AND res.STATUS = 1) AS C_RESUME,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1) AS C_DIAGNOSA,
                 (SELECT COUNT(*) FROM `medicalrecord`.`diagnosa` diag WHERE diag.NOPEN = k.NOPEN AND diag.STATUS = 1 AND diag.KODE != '-' AND diag.KODE != '') AS C_DIAGNOSA_ICD,
                 (SELECT COUNT(*) FROM `medicalrecord`.`anamnesis` anam WHERE anam.KUNJUNGAN = k.NOMOR AND anam.STATUS = 1) AS C_ANAMNESIS,
                 (SELECT COUNT(*) FROM `medicalrecord`.`tanda_vital` ttv WHERE ttv.KUNJUNGAN = k.NOMOR AND ttv.STATUS = 1) AS C_TTV,
+                (SELECT COUNT(*) FROM `medicalrecord`.`rencana_terapi` rt WHERE rt.KUNJUNGAN = k.NOMOR AND rt.STATUS != 0) AS C_RENCANA_TERAPI,
                 (CASE WHEN
                     EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_fisik` pf WHERE pf.KUNJUNGAN = k.NOMOR AND pf.STATUS != 0)
                     OR EXISTS (SELECT 1 FROM `medicalrecord`.`penilaian_nyeri` pn WHERE pn.KUNJUNGAN = k.NOMOR AND pn.STATUS != 0)
